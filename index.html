@@ -58,7 +58,7 @@
                     </h1>
                     <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 border border-white/25 text-indigo-50">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        Escala real 2,6 cm (A4 1:1)
+                        Escala real 2,5 cm (A4 1:1)
                     </span>
                 </div>
                 <p class="text-[11px] sm:text-sm text-indigo-100 font-normal truncate">
@@ -158,9 +158,19 @@
 
             <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
 
+            <button onclick="openConfirmModal('clear')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Elimina totes les peces del llençol">
+                <span>🗑️</span> <span>Esborra tot</span>
+            </button>
+
+            <button onclick="openConfirmModal('reset')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Esborra peces, títol i restableix totes les opcions">
+                <span>🔄</span> <span>Comença de nou</span>
+            </button>
+
+            <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
+
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block text-center">Exporta</div>
 
-            <button onclick="exportA4PNG()" class="px-3 sm:px-3 py-1.5 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center gap-2 shrink-0" title="Descarrega en PNG mida A4 horitzontal (2,6 cm per costat)">
+            <button onclick="exportA4PNG()" class="px-3 sm:px-3 py-1.5 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center gap-2 shrink-0" title="Descarrega en PNG mida A4 horitzontal (2,5 cm per costat)">
                 <span>📥</span> <span>PNG (A4 1:1)</span>
             </button>
         </aside>
@@ -245,7 +255,7 @@
                         <span>📥</span> Exportar i imprimir a mida real (1:1)
                     </h3>
                     <p>
-                        Prem <strong>PNG (A4 1:1)</strong> per descarregar el model centrat en un full A4 horitzontal amb les peces a <strong>mida real (2,6 cm de costat)</strong>. En imprimir-lo, selecciona <strong>«Escala 100%»</strong> o <strong>«Mida real»</strong> a la impressora perquè encaixin exactament amb els blocs físics de l'aula.
+                        Prem <strong>PNG (A4 1:1)</strong> per descarregar el model centrat en un full A4 horitzontal amb les peces a <strong>mida real (2,5 cm de costat)</strong>. En imprimir-lo, selecciona <strong>«Escala 100%»</strong> o <strong>«Mida real»</strong> a la impressora perquè encaixin exactament amb els blocs físics de l'aula.
                     </p>
                 </div>
             </div>
@@ -253,6 +263,29 @@
             <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
                 <button onclick="toggleHelpModal(false)" class="px-4 py-1.5 rounded-lg bg-[#4338CA] hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition">
                     Entesos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finestra modal de confirmació (Esborra tot / Comença de nou) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target === this) closeConfirmModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full overflow-hidden">
+            <div class="p-5 space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span id="confirm-icon" class="text-xl">🗑️</span>
+                    <h3 id="confirm-title" class="font-rounded-title text-lg font-extrabold text-slate-900">Esborrar totes les peces?</h3>
+                </div>
+                <p id="confirm-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    S'eliminaran totes les peces col·locades al llençol, però es mantindrà el títol i la configuració actual.
+                </p>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    Cancel·la
+                </button>
+                <button id="confirm-action-btn" onclick="executeConfirmAction()" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
+                    Sí, esborra-ho
                 </button>
             </div>
         </div>
@@ -345,6 +378,7 @@
         let draggingPiece = null;
         let rotatingPiece = null;
         let dragOffset = { x: 0, y: 0 };
+        let pendingConfirmAction = null;
 
         const board = document.getElementById('board');
         const piecesLayer = document.getElementById('pieces-layer');
@@ -367,6 +401,84 @@
             const modal = document.getElementById('help-modal');
             if (!modal) return;
             modal.classList.toggle('hidden', !show);
+        }
+
+        function openConfirmModal(action) {
+            const titleInput = document.getElementById('doc-title');
+            const hasTitle = titleInput && titleInput.value.trim().length > 0;
+
+            if (action === 'clear' && pieces.length === 0) {
+                showToast('El llençol ja és buit');
+                return;
+            }
+            if (action === 'reset' && pieces.length === 0 && !hasTitle && magnetEnabled && !gridEnabled && !a4GuideEnabled && !grayMode && legendEnabled) {
+                showToast('Tot ja està en la configuració inicial');
+                return;
+            }
+
+            pendingConfirmAction = action;
+            const modal = document.getElementById('confirm-modal');
+            const iconEl = document.getElementById('confirm-icon');
+            const titleEl = document.getElementById('confirm-title');
+            const descEl = document.getElementById('confirm-desc');
+            const btnEl = document.getElementById('confirm-action-btn');
+
+            if (action === 'clear') {
+                iconEl.textContent = '🗑️';
+                titleEl.textContent = 'Esborrar totes les peces?';
+                descEl.textContent = 'S\'eliminaran totes les peces col·locades al llençol, però es mantindrà el títol i les opcions actuals.';
+                btnEl.textContent = 'Sí, esborra tot';
+                btnEl.className = 'px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition';
+            } else {
+                iconEl.textContent = '🔄';
+                titleEl.textContent = 'Començar de nou?';
+                descEl.textContent = 'S\'esborraran totes les peces, el títol del model i es restabliran totes les opcions per defecte.';
+                btnEl.textContent = 'Sí, comença de nou';
+                btnEl.className = 'px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold transition';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            if (modal) modal.classList.add('hidden');
+            pendingConfirmAction = null;
+        }
+
+        function executeConfirmAction() {
+            const action = pendingConfirmAction;
+            closeConfirmModal();
+            if (action === 'clear') {
+                clearAllPieces();
+            } else if (action === 'reset') {
+                resetAll();
+            }
+        }
+
+        function clearAllPieces() {
+            pieces = [];
+            selectedId = null;
+            renderPieces();
+            showToast('S\'han esborrat totes les peces');
+        }
+
+        function resetAll() {
+            pieces = [];
+            selectedId = null;
+            nextId = 1;
+
+            const titleInput = document.getElementById('doc-title');
+            if (titleInput) titleInput.value = '';
+
+            if (!magnetEnabled) toggleMagnet();
+            if (gridEnabled) toggleGrid();
+            if (a4GuideEnabled) toggleA4Guide();
+            if (grayMode) toggleGrayMode();
+            if (!legendEnabled) toggleLegend();
+
+            renderPieces();
+            showToast('Aplicació reiniciada per començar de nou');
         }
 
         function initPalette() {
@@ -510,7 +622,7 @@
 
         function getA4Bounds() {
             const rect = board.getBoundingClientRect();
-            const pxPerMm = SIDE / 26;
+            const pxPerMm = SIDE / 25;
             const a4W = 297 * pxPerMm;
             const a4H = 210 * pxPerMm;
             const margin = 10 * pxPerMm;
@@ -813,6 +925,7 @@
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 toggleHelpModal(false);
+                closeConfirmModal();
                 return;
             }
             if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
@@ -845,7 +958,7 @@
             const A4_W = 3508;
             const A4_H = 2480;
             const MM_TO_PX = A4_W / 297;
-            const SCALE = (26 * MM_TO_PX) / SIDE;
+            const SCALE = (25 * MM_TO_PX) / SIDE;
 
             const canvas = document.createElement('canvas');
             canvas.width = A4_W;
@@ -1041,7 +1154,7 @@
             link.href = canvas.toDataURL('image/png');
             link.click();
 
-            showToast('Imatge PNG (A4 1:1 - 2,6 cm) descarregada!');
+            showToast('Imatge PNG (A4 1:1 - 2,5 cm) descarregada!');
         }
 
         window.addEventListener('DOMContentLoaded', () => {
