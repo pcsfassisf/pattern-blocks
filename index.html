@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crea el teu model de Pattern Blocks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background-color: #f8fafc;
+            height: 100vh;
+            height: 100dvh;
+        }
+        #board-container {
+            touch-action: none;
+            background-color: #f8fafc;
+        }
+        .piece-shadow {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.12));
+        }
+        .piece-selected {
+            filter: drop-shadow(0 0 0 2px #3b82f6) drop-shadow(0 8px 14px rgba(59, 130, 246, 0.25));
+        }
+        /* Amaga barres d'esroll horitzontal en mòbil mantenint el desplaçament */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="w-screen flex flex-col text-slate-800">
+
+    <!-- Capçalera institucional del centre -->
+    <header class="bg-[#4338CA] text-white px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 z-30 shadow-md shrink-0">
+        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                <img 
+                    src="./Logotip%20SFa.png" 
+                    alt="Logotip CC Sant Francesc d'Assís - Ferreries" 
+                    class="w-full h-full object-contain"
+                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Georgia,serif%22 font-size=%2244%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230f172a%22>Sf<tspan fill=%22%232ca0a8%22>a</tspan></text><text x=%2250%22 y=%2282%22 font-family=%22sans-serif%22 font-size=%229.5%22 text-anchor=%22middle%22 fill=%22%23334155%22>CC Sant Francesc</text></svg>';"
+                />
+            </div>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-sm sm:text-xl font-extrabold tracking-tight leading-tight truncate">
+                        Crea el teu model de Pattern Blocks
+                    </h1>
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 border border-white/25 text-indigo-50">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Escala real 2,6 cm (A4 1:1)
+                    </span>
+                </div>
+                <p class="text-[11px] sm:text-sm text-indigo-100 font-normal truncate">
+                    CC Sant Francesc d'Assís - Ferreries <span class="hidden sm:inline">• Recurs Didàctic de Matemàtiques</span>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra d'eines del simulador -->
+    <div class="bg-white border-b border-slate-200 px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 sm:gap-2 z-20 shadow-xs shrink-0">
+        <!-- Títol del document editable -->
+        <div class="flex items-center gap-2 w-full lg:max-w-md">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 hidden sm:inline shrink-0">Títol:</span>
+            <input 
+                id="doc-title" 
+                type="text" 
+                placeholder="Escriu el títol del model..." 
+                class="w-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+            />
+        </div>
+
+        <!-- Botons d'acció (desplaçables horitzontalment en mòbil) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+            <button id="btn-magnet" onclick="toggleMagnet()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0" title="Encaixa automàticament vèrtexs i costats">
+                <span>🧲</span> <span id="magnet-label">Imant: ON</span>
+            </button>
+
+            <button id="btn-grid" onclick="toggleGrid()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Mostra/amaga graella isomètrica">
+                <span>📐</span> <span id="grid-label">Graella: OFF</span>
+            </button>
+
+            <button id="btn-gray" onclick="toggleGrayMode()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Converteix les peces en silueta grisa sense contorn">
+                <span>🌗</span> <span id="gray-label">Silueta: OFF</span>
+            </button>
+
+            <div class="h-5 w-px bg-slate-200 mx-0.5 shrink-0"></div>
+
+            <button onclick="rotateSelected(-5)" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition shrink-0" title="Gira -5° (Fletxa esquerra)">
+                ↺ 5°
+            </button>
+            <button onclick="rotateSelected(5)" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition shrink-0" title="Gira +5° (Fletxa dreta)">
+                ↻ 5°
+            </button>
+            <button onclick="duplicateSelected()" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition shrink-0" title="Duplica peça seleccionada (Ctrl+D)">
+                📋 <span class="hidden sm:inline">Duplica</span>
+            </button>
+            <button onclick="deleteSelected()" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition shrink-0" title="Esborra peça seleccionada (Supr)">
+                🗑️
+            </button>
+            <button onclick="clearBoard()" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition shrink-0" title="Neteja tot el tauler">
+                Neteja
+            </button>
+
+            <div class="h-5 w-px bg-slate-200 mx-0.5 shrink-0"></div>
+
+            <button onclick="exportA4PNG()" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5 shrink-0" title="Descarrega en PNG mida A4 horitzontal (2,6 cm per costat)">
+                <span>📥</span> <span>PNG (A4 1:1)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cos principal: Barra lateral de peces + Llençol -->
+    <div class="flex-1 flex flex-col sm:flex-row overflow-hidden relative min-h-0">
+        
+        <!-- Paleta de peces -->
+        <aside class="bg-white border-b sm:border-b-0 sm:border-r border-slate-200 p-1.5 sm:p-3 flex sm:flex-col items-center justify-between sm:justify-start gap-1.5 sm:gap-3 z-10 overflow-x-auto no-scrollbar sm:overflow-y-auto shrink-0 shadow-sm">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block mb-1">Peces</div>
+            <div id="palette" class="flex sm:flex-col items-center justify-around sm:justify-start w-full sm:w-auto gap-1.5 sm:gap-3"></div>
+            <div class="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-400 text-center hidden sm:block leading-tight">
+                Arrossega la peça<br>cap al llençol
+            </div>
+        </aside>
+
+        <!-- Llençol interactiu SVG -->
+        <main id="board-container" class="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing min-h-0">
+            <svg id="board" class="w-full h-full block">
+                <defs>
+                    <pattern id="iso-grid" width="50" height="86.60254" patternUnits="userSpaceOnUse">
+                        <path d="M 0 0 L 50 0 M 0 43.30127 L 50 43.30127 M 0 0 L 25 43.30127 L 0 86.60254 M 50 0 L 25 43.30127 L 50 86.60254" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect id="grid-layer" width="100%" height="100%" fill="url(#iso-grid)" class="hidden pointer-events-none" />
+                <g id="pieces-layer"></g>
+            </svg>
+
+            <!-- Controls flotants inferiors -->
+            <div class="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 bg-white/90 backdrop-blur border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 shadow-sm text-[11px] sm:text-xs text-slate-500 flex items-center gap-2 sm:gap-3 pointer-events-none">
+                <span>Peces: <strong id="piece-count" class="text-slate-700">0</strong></span>
+                <span class="hidden lg:inline">•</span>
+                <span class="hidden lg:inline">Arrossega el cercle blau o usa la roda / fletxes ←/→: girar 5° • Supr: esborrar</span>
+            </div>
+
+            <!-- Missatge Toast -->
+            <div id="toast" class="fixed bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+            </div>
+        </main>
+    </div>
+
+    <!-- Peu de pàgina institucional -->
+    <footer class="bg-white border-t border-slate-200 px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600 z-20 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-teal-600 shrink-0"></span>
+            <span class="truncate">
+                <strong class="font-bold text-slate-900">Damià Rotger Florit</strong> per a 
+                <strong class="font-bold text-slate-900">CC Sant Francesc d'Assís - Ferreries</strong>
+            </span>
+            <span class="text-slate-300 hidden md:inline">|</span>
+            <span class="text-slate-500 hidden md:inline">Crea el teu model de Pattern Blocks</span>
+        </div>
+
+        <div class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-[10px] sm:text-[11px] shrink-0">
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M10 9.5a2.5 2.5 0 1 0 0 5M15.5 9.5a2.5 2.5 0 1 0 0 5"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="8" r="1.5" fill="currentColor"/>
+                <path d="M9.5 12.5h5v4h-1.5v3h-2v-3H9.5z"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6.5v11M5 5l14 14"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 7a5 5 0 1 1-4.5 2.8"/>
+                <polyline points="7.5 6.5 7.5 10 11 10"/>
+            </svg>
+            <span>CC BY-NC-SA 4.0</span>
+        </div>
+    </footer>
+
+    <script>
+        // Intenta carregar el logotip amb diferents variants de nom a GitHub abans del fallback SVG
+        function loadNextLogo(img) {
+            const candidates = [
+                'logo amb lletres.png',
+                'logo%20amb%20lletres.PNG',
+                'logo-amb-lletres.png',
+                'logo_amb_lletres.png',
+                'logo.png',
+                'logo.PNG'
+            ];
+            const step = parseInt(img.dataset.try || '0', 10);
+            if (step < candidates.length) {
+                img.dataset.try = String(step + 1);
+                img.src = candidates[step];
+            } else {
+                img.onerror = null;
+                img.src = 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Georgia,serif%22 font-size=%2244%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230f172a%22>Sf<tspan fill=%22%232ca0a8%22>a</tspan></text><text x=%2250%22 y=%2282%22 font-family=%22sans-serif%22 font-size=%229.5%22 text-anchor=%22middle%22 fill=%22%23334155%22>CC Sant Francesc</text></svg>';
+            }
+        }
+
+        // Mida base del costat al tauler: 50 px = 2,6 cm (26 mm)
+        const SIDE = 50;
+        const SQRT3 = Math.sqrt(3);
+        const H_TRI = SIDE * SQRT3 / 2;
+
+        // Definició geomètrica de les 6 peces estàndard de Pattern Blocks
+        const PIECE_TYPES = {
+            hexagon: {
+                name: 'Hexàgon',
+                color: '#FACC15',
+                stroke: '#CA8A04',
+                points: [
+                    [SIDE, 0],
+                    [SIDE / 2, H_TRI],
+                    [-SIDE / 2, H_TRI],
+                    [-SIDE, 0],
+                    [-SIDE / 2, -H_TRI],
+                    [SIDE / 2, -H_TRI]
+                ]
+            },
+            trapezoid: {
+                name: 'Trapezi',
+                color: '#EF4444',
+                stroke: '#B91C1C',
+                points: [
+                    [-SIDE, H_TRI / 2],
+                    [SIDE, H_TRI / 2],
+                    [SIDE / 2, -H_TRI / 2],
+                    [-SIDE / 2, -H_TRI / 2]
+                ]
+            },
+            square: {
+                name: 'Quadrat',
+                color: '#F97316',
+                stroke: '#C2410C',
+                points: [
+                    [-SIDE / 2, -SIDE / 2],
+                    [SIDE / 2, -SIDE / 2],
+                    [SIDE / 2, SIDE / 2],
+                    [-SIDE / 2, SIDE / 2]
+                ]
+            },
+            triangle: {
+                name: 'Triangle',
+                color: '#22C55E',
+                stroke: '#15803D',
+                points: [
+                    [0, -H_TRI * 2 / 3],
+                    [SIDE / 2, H_TRI / 3],
+                    [-SIDE / 2, H_TRI / 3]
+                ]
+            },
+            rhombusBlue: {
+                name: 'Rombe blau (60°)',
+                color: '#3B82F6',
+                stroke: '#1D4ED8',
+                points: [
+                    [0, -H_TRI],
+                    [SIDE / 2, 0],
+                    [0, H_TRI],
+                    [-SIDE / 2, 0]
+                ]
+            },
+            rhombusTan: {
+                name: 'Rombe beix (30°)',
+                color: '#E7C697',
+                stroke: '#A16207',
+                points: [
+                    [0, -SIDE * Math.cos(Math.PI / 12)],
+                    [SIDE * Math.sin(Math.PI / 12), 0],
+                    [0, SIDE * Math.cos(Math.PI / 12)],
+                    [-SIDE * Math.sin(Math.PI / 12), 0]
+                ]
+            }
+        };
+
+        // Estat de l'aplicació
+        let pieces = [];
+        let selectedId = null;
+        let nextId = 1;
+        let magnetEnabled = true;
+        let gridEnabled = false;
+        let grayMode = false;
+
+        // Estat d'arrossegament i rotació amb el ratolí/tàctil
+        let draggingPiece = null;
+        let rotatingPiece = null;
+        let dragOffset = { x: 0, y: 0 };
+
+        const board = document.getElementById('board');
+        const piecesLayer = document.getElementById('pieces-layer');
+        const gridLayer = document.getElementById('grid-layer');
+        const paletteEl = document.getElementById('palette');
+        const pieceCountEl = document.getElementById('piece-count');
+        const toastEl = document.getElementById('toast');
+
+        // Mostra notificació temporal
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0');
+            clearTimeout(toastEl._timer);
+            toastEl._timer = setTimeout(() => {
+                toastEl.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        // Inicialitza la paleta lateral
+        function initPalette() {
+            paletteEl.innerHTML = '';
+            Object.entries(PIECE_TYPES).forEach(([typeKey, def]) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 flex items-center justify-center transition transform hover:scale-105 active:scale-95 shrink-0 cursor-grab active:cursor-grabbing touch-none';
+                btn.title = `Arrossega ${def.name} al llençol`;
+
+                const ptsStr = def.points.map(p => `${p[0] * 0.42},${p[1] * 0.42}`).join(' ');
+                btn.innerHTML = `
+                    <svg width="44" height="44" viewBox="-28 -28 56 56" class="pointer-events-none sm:w-[52px] sm:h-[52px]">
+                        <polygon points="${ptsStr}" fill="${def.color}" stroke="${def.stroke}" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                `;
+
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    const rect = board.getBoundingClientRect();
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    let createdPiece = null;
+
+                    const onMove = (ev) => {
+                        const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+                        if (!createdPiece && dist > 8) {
+                            const x = ev.clientX - rect.left;
+                            const y = ev.clientY - rect.top;
+                            createdPiece = addPiece(typeKey, x, y, 0);
+                        } else if (createdPiece) {
+                            createdPiece.x = ev.clientX - rect.left;
+                            createdPiece.y = ev.clientY - rect.top;
+                            renderPieces();
+                        }
+                    };
+
+                    const onUp = (ev) => {
+                        window.removeEventListener('pointermove', onMove);
+                        window.removeEventListener('pointerup', onUp);
+
+                        if (createdPiece) {
+                            // Si es deixa anar fora de l'àrea del llençol, s'elimina
+                            const insideBoard =
+                                ev.clientX >= rect.left &&
+                                ev.clientX <= rect.right &&
+                                ev.clientY >= rect.top &&
+                                ev.clientY <= rect.bottom;
+
+                            if (!insideBoard) {
+                                pieces = pieces.filter(p => p.id !== createdPiece.id);
+                                if (selectedId === createdPiece.id) selectedId = null;
+                            } else if (magnetEnabled) {
+                                applyMagnet(createdPiece);
+                            }
+                            renderPieces();
+                        }
+                    };
+
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', onUp);
+                });
+
+                paletteEl.appendChild(btn);
+            });
+        }
+
+        // Afegeix una peça al tauler
+        function addPiece(type, x, y, angle = 0) {
+            const piece = {
+                id: nextId++,
+                type,
+                x,
+                y,
+                angle
+            };
+            pieces.push(piece);
+            selectedId = piece.id;
+            renderPieces();
+            return piece;
+        }
+
+        // Calcula les coordenades absolutes dels vèrtexs d'una peça
+        function getTransformedVertices(piece) {
+            const def = PIECE_TYPES[piece.type];
+            const rad = (piece.angle * Math.PI) / 180;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+
+            return def.points.map(([px, py]) => ({
+                x: piece.x + px * cos - py * sin,
+                y: piece.y + px * sin + py * cos
+            }));
+        }
+
+        // Magnetisme amb altres peces i amb la graella isomètrica
+        function applyMagnet(piece) {
+            const SNAP_DIST = 16;
+            const myVerts = getTransformedVertices(piece);
+            let bestDx = 0;
+            let bestDy = 0;
+            let minDist = SNAP_DIST;
+
+            // 1. Imant amb els vèrtexs d'altres peces
+            for (const other of pieces) {
+                if (other.id === piece.id) continue;
+                const otherVerts = getTransformedVertices(other);
+
+                for (const mv of myVerts) {
+                    for (const ov of otherVerts) {
+                        const dx = ov.x - mv.x;
+                        const dy = ov.y - mv.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            bestDx = dx;
+                            bestDy = dy;
+                        }
+                    }
+                }
+            }
+
+            // 2. Imant amb els nodes de la graella isomètrica (si està activada)
+            if (gridEnabled) {
+                const cellW = SIDE;
+                const cellH = H_TRI;
+
+                for (const mv of myVerts) {
+                    const row = Math.round(mv.y / cellH);
+                    const gy = row * cellH;
+                    const offsetX = (Math.abs(row) % 2 === 1) ? cellW / 2 : 0;
+                    const col = Math.round((mv.x - offsetX) / cellW);
+                    const gx = col * cellW + offsetX;
+
+                    const dx = gx - mv.x;
+                    const dy = gy - mv.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        bestDx = dx;
+                        bestDy = dy;
+                    }
+                }
+            }
+
+            if (minDist < SNAP_DIST) {
+                piece.x += bestDx;
+                piece.y += bestDy;
+            }
+        }
+
+        // Renderitza totes les peces al llençol SVG
+        function renderPieces() {
+            piecesLayer.innerHTML = '';
+            pieceCountEl.textContent = pieces.length;
+
+            pieces.forEach((piece) => {
+                const def = PIECE_TYPES[piece.type];
+                const isSelected = piece.id === selectedId;
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('transform', `translate(${piece.x}, ${piece.y}) rotate(${piece.angle})`);
+                g.setAttribute('class', `cursor-move ${isSelected ? 'piece-selected' : 'piece-shadow'}`);
+
+                const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                const ptsStr = def.points.map(p => `${p[0]},${p[1]}`).join(' ');
+                poly.setAttribute('points', ptsStr);
+
+                if (grayMode) {
+                    poly.setAttribute('fill', '#94A3B8');
+                    poly.setAttribute('stroke', 'none');
+                } else {
+                    poly.setAttribute('fill', def.color);
+                    poly.setAttribute('stroke', def.stroke);
+                    poly.setAttribute('stroke-width', '2');
+                    poly.setAttribute('stroke-linejoin', 'round');
+                }
+
+                poly.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    selectedId = piece.id;
+                    // Porta la peça al capdamunt
+                    pieces = pieces.filter(p => p.id !== piece.id);
+                    pieces.push(piece);
+
+                    draggingPiece = piece;
+                    const rect = board.getBoundingClientRect();
+                    dragOffset.x = (e.clientX - rect.left) - piece.x;
+                    dragOffset.y = (e.clientY - rect.top) - piece.y;
+                    renderPieces();
+                });
+
+                g.appendChild(poly);
+
+                // Nansa de rotació amb el ratolí/dit quan la peça està seleccionada
+                if (isSelected) {
+                    const handleDist = SIDE + 24;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', '0');
+                    line.setAttribute('y1', '0');
+                    line.setAttribute('x2', '0');
+                    line.setAttribute('y2', -handleDist);
+                    line.setAttribute('stroke', '#3B82F6');
+                    line.setAttribute('stroke-width', '1.5');
+                    line.setAttribute('stroke-dasharray', '3,3');
+                    line.setAttribute('class', 'pointer-events-none');
+                    g.appendChild(line);
+
+                    // Àrea tàctil invisible més àmplia per facilitar el gir en mòbils/tauletes/PDI
+                    const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    hitArea.setAttribute('cx', '0');
+                    hitArea.setAttribute('cy', -handleDist);
+                    hitArea.setAttribute('r', '18');
+                    hitArea.setAttribute('fill', 'transparent');
+                    hitArea.setAttribute('class', 'cursor-grab active:cursor-grabbing');
+                    hitArea.addEventListener('pointerdown', (e) => {
+                        e.stopPropagation();
+                        rotatingPiece = piece;
+                    });
+                    g.appendChild(hitArea);
+
+                    const handle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    handle.setAttribute('cx', '0');
+                    handle.setAttribute('cy', -handleDist);
+                    handle.setAttribute('r', '8.5');
+                    handle.setAttribute('fill', '#3B82F6');
+                    handle.setAttribute('stroke', '#FFFFFF');
+                    handle.setAttribute('stroke-width', '2.5');
+                    handle.setAttribute('class', 'pointer-events-none');
+                    g.appendChild(handle);
+                }
+
+                piecesLayer.appendChild(g);
+            });
+        }
+
+        // Gestió del moviment i alliberament del ratolí/tàctil
+        window.addEventListener('pointermove', (e) => {
+            const rect = board.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            if (draggingPiece) {
+                draggingPiece.x = mouseX - dragOffset.x;
+                draggingPiece.y = mouseY - dragOffset.y;
+                if (magnetEnabled) {
+                    applyMagnet(draggingPiece);
+                }
+                renderPieces();
+            } else if (rotatingPiece) {
+                const dx = mouseX - rotatingPiece.x;
+                const dy = mouseY - rotatingPiece.y;
+                let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+                // Arrodoneix sempre a múltiples exactes de 5 graus
+                deg = Math.round(deg / 5) * 5;
+                rotatingPiece.angle = ((deg % 360) + 360) % 360;
+                renderPieces();
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            draggingPiece = null;
+            rotatingPiece = null;
+        });
+
+        // Desselecciona en clicar al fons del tauler
+        board.addEventListener('pointerdown', () => {
+            if (selectedId !== null) {
+                selectedId = null;
+                renderPieces();
+            }
+        });
+
+        // Rotació de 5° amb la roda del ratolí
+        board.addEventListener('wheel', (e) => {
+            if (selectedId !== null) {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? 5 : -5;
+                rotateSelected(delta);
+            }
+        }, { passive: false });
+
+        // Controls de la barra d'eines
+        function toggleMagnet() {
+            magnetEnabled = !magnetEnabled;
+            const btn = document.getElementById('btn-magnet');
+            const label = document.getElementById('magnet-label');
+            label.textContent = `Imant: ${magnetEnabled ? 'ON' : 'OFF'}`;
+            btn.className = magnetEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
+        }
+
+        function toggleGrid() {
+            gridEnabled = !gridEnabled;
+            const btn = document.getElementById('btn-grid');
+            const label = document.getElementById('grid-label');
+            label.textContent = `Graella: ${gridEnabled ? 'ON' : 'OFF'}`;
+            gridLayer.classList.toggle('hidden', !gridEnabled);
+            btn.className = gridEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
+        }
+
+        function toggleGrayMode() {
+            grayMode = !grayMode;
+            const btn = document.getElementById('btn-gray');
+            const label = document.getElementById('gray-label');
+            label.textContent = `Silueta: ${grayMode ? 'ON' : 'OFF'}`;
+            btn.className = grayMode
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-900 hover:bg-slate-700 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
+            renderPieces();
+        }
+
+        function rotateSelected(deg) {
+            const p = pieces.find(item => item.id === selectedId);
+            if (!p) {
+                showToast('Selecciona primer una peça per girar-la');
+                return;
+            }
+            p.angle = (((p.angle + deg) % 360) + 360) % 360;
+            renderPieces();
+        }
+
+        function duplicateSelected() {
+            const p = pieces.find(item => item.id === selectedId);
+            if (!p) {
+                showToast('Selecciona primer una peça per duplicar-la');
+                return;
+            }
+            addPiece(p.type, p.x + 25, p.y + 25, p.angle);
+        }
+
+        function deleteSelected() {
+            if (selectedId === null) return;
+            pieces = pieces.filter(p => p.id !== selectedId);
+            selectedId = null;
+            renderPieces();
+        }
+
+        function clearBoard() {
+            pieces = [];
+            selectedId = null;
+            renderPieces();
+            showToast('Tauler netejat');
+        }
+
+        // Dreceres de teclat
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                e.preventDefault();
+                deleteSelected();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                rotateSelected(-5);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                rotateSelected(5);
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                e.preventDefault();
+                duplicateSelected();
+            }
+        });
+
+        // Exportació a PNG d'alta resolució (300 DPI) en A4 horitzontal (297 x 210 mm) a escala 1:1 (2,6 cm = 26 mm per costat)
+        async function exportA4PNG() {
+            if (pieces.length === 0) {
+                showToast('Afegeix almenys una peça abans de descarregar');
+                return;
+            }
+
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+
+            // Mida A4 horitzontal a 300 DPI: 297 mm x 210 mm = 3508 x 2480 px
+            const A4_W = 3508;
+            const A4_H = 2480;
+            const MM_TO_PX = A4_W / 297; // ~11.811 px/mm
+            // 1 costat = 2,6 cm = 26 mm -> 307.09 px al PNG; al tauler 1 costat = 50 px
+            const SCALE = (26 * MM_TO_PX) / SIDE;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = A4_W;
+            canvas.height = A4_H;
+            const ctx = canvas.getContext('2d');
+
+            // Fons blanc
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, A4_W, A4_H);
+
+            // Calcula l'envolupant (bounding box) de totes les peces
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            pieces.forEach(p => {
+                const verts = getTransformedVertices(p);
+                verts.forEach(v => {
+                    if (v.x < minX) minX = v.x;
+                    if (v.y < minY) minY = v.y;
+                    if (v.x > maxX) maxX = v.x;
+                    if (v.y > maxY) maxY = v.y;
+                });
+            });
+
+            const docTitle = document.getElementById('doc-title').value.trim();
+            const topMarginOffset = docTitle ? 110 : 0;
+
+            const groupCenterX = (minX + maxX) / 2;
+            const groupCenterY = (minY + maxY) / 2;
+            const targetCenterX = A4_W / 2;
+            const targetCenterY = (A4_H / 2) + topMarginOffset;
+
+            // Si la graella isomètrica està activa, la dibuixem alineada exactament amb els nodes de les peces
+            if (gridEnabled) {
+                const cellW = SIDE * SCALE;
+                const cellH = H_TRI * SCALE;
+                const margin = 120;
+                const gridTop = docTitle ? 260 : margin;
+                const gridBottom = A4_H - margin;
+                const gridLeft = margin;
+                const gridRight = A4_W - margin;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(gridLeft, gridTop, gridRight - gridLeft, gridBottom - gridTop);
+                ctx.clip();
+
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+
+                // Línies horitzontals alineades amb row * H_TRI del tauler
+                const minRow = Math.floor(((gridTop - targetCenterY) / SCALE + groupCenterY) / H_TRI) - 1;
+                const maxRow = Math.ceil(((gridBottom - targetCenterY) / SCALE + groupCenterY) / H_TRI) + 1;
+
+                for (let r = minRow; r <= maxRow; r++) {
+                    const boardY = r * H_TRI;
+                    const py = targetCenterY + (boardY - groupCenterY) * SCALE;
+                    ctx.moveTo(gridLeft, py);
+                    ctx.lineTo(gridRight, py);
+                }
+
+                // Línies diagonals (+60° i -60°) que passen pels nodes de la graella (col * SIDE, 0)
+                const minBoardX = (gridLeft - targetCenterX) / SCALE + groupCenterX;
+                const maxBoardX = (gridRight - targetCenterX) / SCALE + groupCenterX;
+                const minBoardY = (gridTop - targetCenterY) / SCALE + groupCenterY;
+                const maxBoardY = (gridBottom - targetCenterY) / SCALE + groupCenterY;
+
+                const dySpan = maxBoardY - minBoardY;
+                const dxSkew = dySpan / SQRT3;
+
+                const startCol = Math.floor((minBoardX - dxSkew) / SIDE) - 2;
+                const endCol = Math.ceil((maxBoardX + dxSkew) / SIDE) + 2;
+
+                for (let c = startCol; c <= endCol; c++) {
+                    const xAtZero = c * SIDE;
+
+                    // Diagonal descendent cap a la dreta (60°)
+                    const x1Top = xAtZero + minBoardY / SQRT3;
+                    const x1Bot = xAtZero + maxBoardY / SQRT3;
+                    ctx.moveTo(targetCenterX + (x1Top - groupCenterX) * SCALE, gridTop);
+                    ctx.lineTo(targetCenterX + (x1Bot - groupCenterX) * SCALE, gridBottom);
+
+                    // Diagonal descendent cap a l'esquerra (120°)
+                    const x2Top = xAtZero - minBoardY / SQRT3;
+                    const x2Bot = xAtZero - maxBoardY / SQRT3;
+                    ctx.moveTo(targetCenterX + (x2Top - groupCenterX) * SCALE, gridTop);
+                    ctx.lineTo(targetCenterX + (x2Bot - groupCenterX) * SCALE, gridBottom);
+                }
+
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Títol del document si n'hi ha
+            if (docTitle) {
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '800 84px Inter, system-ui, -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(docTitle, A4_W / 2, 130);
+            }
+
+            // Dibuixa cada peça a escala exacta 1:1
+            pieces.forEach(p => {
+                const def = PIECE_TYPES[p.type];
+                const verts = getTransformedVertices(p);
+
+                ctx.beginPath();
+                verts.forEach((v, idx) => {
+                    const px = targetCenterX + (v.x - groupCenterX) * SCALE;
+                    const py = targetCenterY + (v.y - groupCenterY) * SCALE;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+
+                if (grayMode) {
+                    ctx.fillStyle = '#94A3B8';
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = def.color;
+                    ctx.fill();
+                    ctx.lineWidth = 6;
+                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = def.stroke;
+                    ctx.stroke();
+                }
+            });
+
+            // Descàrrega del PNG
+            const safeName = docTitle
+                ? docTitle.toLowerCase().replace(/[^a-z0-9àèéíòóúüçñ_-]+/gi, '_')
+                : 'pattern_blocks_a4_1_1';
+
+            const link = document.createElement('a');
+            link.download = `${safeName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToast('Imatge PNG (A4 1:1 - 2,6 cm) descarregada!');
+        }
+
+        // Arrencada inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            initPalette();
+            renderPieces();
+        });
+    </script>
+</body>
+</html>
