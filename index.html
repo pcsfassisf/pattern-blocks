@@ -66,6 +66,10 @@
                 </p>
             </div>
         </div>
+
+        <button onclick="toggleHelpModal(true)" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5 shrink-0 shadow-2xs" title="Mostra les instruccions de funcionament">
+            <span>❓</span> <span>Ajuda</span>
+        </button>
     </header>
 
     <!-- Barra superior del títol del document -->
@@ -197,6 +201,63 @@
         </div>
     </footer>
 
+    <!-- Finestra modal d'Ajuda -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6" onclick="if(event.target === this) toggleHelpModal(false)">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="bg-[#4338CA] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">❓</span>
+                    <h2 class="font-rounded-title text-lg sm:text-xl font-extrabold">Ajuda i funcionament</h2>
+                </div>
+                <button onclick="toggleHelpModal(false)" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition" title="Tanca">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                        <span>🧩</span> Col·locar, girar i esborrar peces
+                    </h3>
+                    <ul class="space-y-1.5 list-disc pl-5">
+                        <li><strong>Afegir peces:</strong> Arrossega qualsevol peça des de la barra esquerra fins a dins del llençol.</li>
+                        <li><strong>Moure:</strong> Arrossega qualsevol peça del tauler per canviar-la de lloc.</li>
+                        <li><strong>Girar (de 5° en 5°):</strong> Selecciona una peça i arrossega el <strong>cercle blau</strong> superior, fes servir la <strong>roda del ratolí</strong> o prem les fletxes <strong>←</strong> i <strong>→</strong> del teclat.</li>
+                        <li><strong>Duplicar i esborrar:</strong> Amb una peça seleccionada, prem <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">Ctrl/Cmd + D</kbd> per duplicar-la o <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">Supr</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">Retrocés</kbd> per eliminar-la.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                    <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                        <span>🛠️</span> Opcions del tauler (barra dreta)
+                    </h3>
+                    <ul class="space-y-1.5 list-disc pl-5">
+                        <li><strong>🧲 Imant:</strong> Encaixa automàticament els vèrtexs de les peces entre si (i amb la graella si està activa).</li>
+                        <li><strong>📐 Graella:</strong> Mostra o amaga la malla isomètrica de triangles (també s'inclou al PNG si està activa).</li>
+                        <li><strong>📄 Full A4:</strong> Dibuixa els límits exactes d'un full A4 horitzontal per comprovar que el model hi càpiga.</li>
+                        <li><strong>🌗 Silueta:</strong> Converteix totes les peces en ombra grisa sense línies interiors (ideal per crear plantilles repte).</li>
+                        <li><strong>📊 Llegenda:</strong> Mostra a la cantonada inferior esquerra del full A4 el recompte exacte de peces utilitzades.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                    <h3 class="font-rounded-title font-extrabold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                        <span>📥</span> Exportar i imprimir a mida real (1:1)
+                    </h3>
+                    <p>
+                        Prem <strong>PNG (A4 1:1)</strong> per descarregar el model centrat en un full A4 horitzontal amb les peces a <strong>mida real (2,6 cm de costat)</strong>. En imprimir-lo, selecciona <strong>«Escala 100%»</strong> o <strong>«Mida real»</strong> a la impressora perquè encaixin exactament amb els blocs físics de l'aula.
+                    </p>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                <button onclick="toggleHelpModal(false)" class="px-4 py-1.5 rounded-lg bg-[#4338CA] hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition">
+                    Entesos
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const SIDE = 74;
         const SQRT3 = Math.sqrt(3);
@@ -300,6 +361,12 @@
             toastEl._timer = setTimeout(() => {
                 toastEl.classList.add('opacity-0');
             }, 2400);
+        }
+
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('help-modal');
+            if (!modal) return;
+            modal.classList.toggle('hidden', !show);
         }
 
         function initPalette() {
@@ -744,6 +811,10 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                toggleHelpModal(false);
+                return;
+            }
             if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
 
             if (e.key === 'Delete' || e.key === 'Backspace') {
