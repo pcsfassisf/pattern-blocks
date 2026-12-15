@@ -45,42 +45,38 @@
     <header class="bg-[#4338CA] text-white px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 z-30 shadow-md shrink-0">
         <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <div class="w-9 h-9 sm:w-12 sm:h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
-                <img 
-                    src="./Logotip%20SFa.png" 
-                    alt="Logotip CC Sant Francesc d'Assís - Ferreries" 
-                    class="w-full h-full object-contain"
-                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Georgia,serif%22 font-size=%2244%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230f172a%22>Sf<tspan fill=%22%232ca0a8%22>a</tspan></text><text x=%2250%22 y=%2282%22 font-family=%22sans-serif%22 font-size=%229.5%22 text-anchor=%22middle%22 fill=%22%23334155%22>CC Sant Francesc</text></svg>';"
-                />
+                <img src="Logotip SFa.png" alt="Logotip CC Sant Francesc d'Assís" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="hidden w-full h-full items-center justify-center bg-indigo-50 text-[#4338CA] font-extrabold text-xs sm:text-sm rounded-lg">SFa</div>
             </div>
             <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                    <h1 id="header-title" class="font-rounded-title text-sm sm:text-xl font-extrabold tracking-tight leading-tight truncate">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 id="header-title" class="font-rounded-title text-base sm:text-xl font-extrabold tracking-tight leading-tight truncate">
                         Crea el teu model de Pattern Blocks
                     </h1>
-                    <span id="header-scale-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 border border-white/25 text-indigo-50">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span id="header-scale-text">Escala real 2,5 cm (A4 1:1)</span>
+                    <span id="header-scale-text" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-indigo-100 border border-white/20 shrink-0">
+                        Escala real 2,5 cm (A4 1:1)
                     </span>
                 </div>
-                <p class="text-[11px] sm:text-sm text-indigo-100 font-normal truncate">
+                <p class="text-[11px] sm:text-xs text-indigo-200 truncate">
                     CC Sant Francesc d'Assís - Ferreries <span id="header-subtitle" class="hidden sm:inline">• Recurs Didàctic de Matemàtiques</span>
                 </p>
             </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <!-- Selector d'idiomes desplegable amb banderes SVG -->
-            <div id="lang-switcher" class="relative" aria-label="Selector d'idioma"></div>
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Selector d'idiomes desplegable -->
+            <div id="lang-switcher" class="relative"></div>
 
-            <button onclick="toggleHelpModal(true)" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5 shrink-0 shadow-2xs" title="Mostra les instruccions de funcionament">
-                <span>❓</span> <span id="btn-help-text" class="hidden sm:inline">Ajuda</span>
+            <!-- Botó d'Ajuda -->
+            <button onclick="toggleHelpModal(true)" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5 shadow-2xs shrink-0" title="Mostra les instruccions de funcionament">
+                <span>❓</span> <span id="btn-help-text">Ajuda</span>
             </button>
         </div>
     </header>
 
-    <!-- Barra superior del títol del document -->
-    <div class="bg-white border-b border-slate-200 px-3 sm:px-6 py-1.5 sm:py-2 flex items-center justify-center z-20 shadow-2xs shrink-0">
-        <div class="flex items-center gap-2 w-full max-w-xl">
+    <!-- Barra superior del títol del document i opcions del llençol -->
+    <div class="bg-white border-b border-slate-200 px-3 sm:px-6 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 z-20 shadow-2xs shrink-0">
+        <div class="flex items-center gap-2 flex-1 min-w-[200px] max-w-md">
             <span id="label-doc-title" class="text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">Títol:</span>
             <input 
                 id="doc-title" 
@@ -88,6 +84,39 @@
                 placeholder="Escriu el títol del model..." 
                 class="font-rounded-title w-full px-3 py-1 sm:py-1.5 text-sm sm:text-base font-extrabold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
             />
+        </div>
+
+        <!-- Opcions del llençol (Imant, Graella, Full A4, Silueta i Llegenda) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button id="btn-magnet" onclick="toggleMagnet()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0" title="Encaixa automàticament vèrtexs i costats">
+                <span>🧲</span> <span id="magnet-label">Imant: ON</span>
+            </button>
+
+            <button id="btn-grid" onclick="toggleGrid()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Mostra/amaga graella isomètrica">
+                <span>📐</span> <span id="grid-label">Graella: OFF</span>
+            </button>
+
+            <button id="btn-a4" onclick="toggleA4Guide()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Mostra els límits reals del full A4 horitzontal">
+                <span>📄</span> <span id="a4-label">Full A4: OFF</span>
+            </button>
+
+            <button id="btn-gray" onclick="toggleGrayMode()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Converteix les peces en silueta grisa sense contorn">
+                <span>🌗</span> <span id="gray-label">Silueta: OFF</span>
+            </button>
+
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5 shrink-0">
+                <button id="btn-legend" onclick="toggleLegend()" class="px-2 sm:px-2.5 py-1 rounded-md text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0" title="Inclou el recompte de peces a la cantonada inferior esquerra del full A4">
+                    <span>📊</span> <span id="legend-label">Llegenda: ON</span>
+                </button>
+                <div id="legend-options-box" class="flex items-center shrink-0">
+                    <span id="legend-type-label" class="sr-only">Tipus a llegenda</span>
+                    <select id="legend-mode-select" onchange="setLegendMode(this.value)" class="px-1.5 py-1 rounded-md text-[11px] sm:text-xs font-medium bg-white text-slate-700 border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer" title="Escull quins tipus de peces apareixen a la llegenda">
+                        <option id="opt-legend-used" value="used">Només usades</option>
+                        <option id="opt-legend-all" value="all">Tots els tipus (6)</option>
+                        <option id="opt-legend-total" value="total">Només total</option>
+                    </select>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -116,6 +145,9 @@
                     <rect id="a4-outer-rect" fill="rgba(255, 255, 255, 0.7)" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="10,6" rx="6" />
                     <rect id="a4-margin-rect" fill="none" stroke="#CBD5E1" stroke-width="1.25" stroke-dasharray="5,5" rx="3" />
                     <text id="a4-guide-text" font-size="13" font-weight="600" fill="#4F46E5">A4 Horitzontal (29,7 × 21 cm • Escala real 1:1)</text>
+                    <g id="a4-preview-header" class="hidden"></g>
+                    <g id="a4-preview-namedate" class="hidden"></g>
+                    <g id="a4-preview-footer" class="hidden"></g>
                 </g>
                 <g id="pieces-layer"></g>
             </svg>
@@ -145,34 +177,17 @@
         <aside class="bg-white border-t sm:border-t-0 sm:border-l border-slate-200 p-1.5 sm:p-3 flex sm:flex-col items-center sm:items-stretch justify-start gap-1.5 sm:gap-2.5 z-10 overflow-x-auto no-scrollbar sm:overflow-y-auto shrink-0 sm:w-44 shadow-sm">
             <div id="options-heading" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block text-center mb-0.5">Opcions</div>
 
-            <button id="btn-magnet" onclick="toggleMagnet()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Encaixa automàticament vèrtexs i costats">
-                <span>🧲</span> <span id="magnet-label">Imant: ON</span>
+            <button id="btn-doc-header" onclick="toggleDocHeader()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Inclou l'encapçalament del centre al full A4">
+                <span>🏫</span> <span id="doc-header-label">Encapçalament: ON</span>
             </button>
 
-            <button id="btn-grid" onclick="toggleGrid()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Mostra/amaga graella isomètrica">
-                <span>📐</span> <span id="grid-label">Graella: OFF</span>
+            <button id="btn-doc-footer" onclick="toggleDocFooter()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Inclou el peu de pàgina del centre amb el nom de l'aplicació">
+                <span>📌</span> <span id="doc-footer-label">Peu de pàgina: ON</span>
             </button>
 
-            <button id="btn-a4" onclick="toggleA4Guide()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Mostra els límits reals del full A4 horitzontal">
-                <span>📄</span> <span id="a4-label">Full A4: OFF</span>
+            <button id="btn-name-date" onclick="toggleNameDate()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Afegeix camps de Nom i Data al full A4">
+                <span>✍️</span> <span id="name-date-label">Nom i data: OFF</span>
             </button>
-
-            <button id="btn-gray" onclick="toggleGrayMode()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Converteix les peces en silueta grisa sense contorn">
-                <span>🌗</span> <span id="gray-label">Silueta: OFF</span>
-            </button>
-
-            <button id="btn-legend" onclick="toggleLegend()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Inclou el recompte de peces a la cantonada inferior esquerra del full A4">
-                <span>📊</span> <span id="legend-label">Llegenda: ON</span>
-            </button>
-
-            <div id="legend-options-box" class="flex sm:flex-col gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1 shrink-0">
-                <span id="legend-type-label" class="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Tipus a llegenda</span>
-                <select id="legend-mode-select" onchange="setLegendMode(this.value)" class="w-full px-1.5 py-1 rounded text-[11px] sm:text-xs font-medium bg-white text-slate-700 border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer" title="Escull quins tipus de peces apareixen a la llegenda">
-                    <option id="opt-legend-used" value="used">Només usades</option>
-                    <option id="opt-legend-all" value="all">Tots els tipus (6)</option>
-                    <option id="opt-legend-total" value="total">Només total</option>
-                </select>
-            </div>
 
             <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
 
@@ -324,6 +339,14 @@
                 legendUsed: 'Només usades',
                 legendAll: 'Tots els tipus (6)',
                 legendTotal: 'Només total',
+                docHeaderLabel: 'Encapçalament',
+                docHeaderTitle: 'Inclou l\'encapçalament del centre al full A4',
+                docFooterLabel: 'Peu de pàgina',
+                docFooterTitle: 'Inclou el peu de pàgina del centre amb el nom de l\'aplicació',
+                nameDateLabel: 'Nom i data',
+                nameDateTitle: 'Afegeix camps de Nom i Data al full A4',
+                studentNameField: 'Nom:',
+                studentDateField: 'Data:',
                 clearAll: 'Esborra tot',
                 clearAllTitle: 'Elimina totes les peces del llençol',
                 resetAll: 'Comença de nou',
@@ -439,6 +462,14 @@
                 legendUsed: 'Erabilitakoak soilik',
                 legendAll: 'Mota guztiak (6)',
                 legendTotal: 'Guztira soilik',
+                docHeaderLabel: 'Goiburua',
+                docHeaderTitle: 'Sartu ikastetxearen goiburua A4 orrian',
+                docFooterLabel: 'Orri-oina',
+                docFooterTitle: 'Sartu ikastetxearen orri-oina aplikazioaren izenarekin',
+                nameDateLabel: 'Izena eta data',
+                nameDateTitle: 'Gehitu Izena eta Data eremuak A4 orrian',
+                studentNameField: 'Izena:',
+                studentDateField: 'Data:',
                 clearAll: 'Ezabatu dena',
                 clearAllTitle: 'Ezabatu oihaleko pieza guztiak',
                 resetAll: 'Hasi berriro',
@@ -554,6 +585,14 @@
                 legendUsed: 'Só usadas',
                 legendAll: 'Todos os tipos (6)',
                 legendTotal: 'Só total',
+                docHeaderLabel: 'Cabeceira',
+                docHeaderTitle: 'Inclúe a cabeceira do centro na folla A4',
+                docFooterLabel: 'Pé de páxina',
+                docFooterTitle: 'Inclúe o pé de páxina do centro co nome da aplicación',
+                nameDateLabel: 'Nome e data',
+                nameDateTitle: 'Engade campos de Nome e Data na folla A4',
+                studentNameField: 'Nome:',
+                studentDateField: 'Data:',
                 clearAll: 'Borrar todo',
                 clearAllTitle: 'Elimina todas as pezas do lenzo',
                 resetAll: 'Comezar de novo',
@@ -669,6 +708,14 @@
                 legendUsed: 'Used only',
                 legendAll: 'All types (6)',
                 legendTotal: 'Total only',
+                docHeaderLabel: 'Header',
+                docHeaderTitle: 'Include school header on the A4 sheet',
+                docFooterLabel: 'Footer',
+                docFooterTitle: 'Include school footer with the application name',
+                nameDateLabel: 'Name & date',
+                nameDateTitle: 'Add Name and Date fields to the A4 sheet',
+                studentNameField: 'Name:',
+                studentDateField: 'Date:',
                 clearAll: 'Clear all',
                 clearAllTitle: 'Remove all pieces from the canvas',
                 resetAll: 'Start over',
@@ -784,6 +831,14 @@
                 legendUsed: 'Solo usadas',
                 legendAll: 'Todos los tipos (6)',
                 legendTotal: 'Solo total',
+                docHeaderLabel: 'Encabezado',
+                docHeaderTitle: 'Incluye el encabezado del centro en la hoja A4',
+                docFooterLabel: 'Pie de página',
+                docFooterTitle: 'Incluye el pie de página del centro con el nombre de la aplicación',
+                nameDateLabel: 'Nombre y fecha',
+                nameDateTitle: 'Añade campos de Nombre y Fecha en la hoja A4',
+                studentNameField: 'Nombre:',
+                studentDateField: 'Fecha:',
                 clearAll: 'Borrar todo',
                 clearAllTitle: 'Elimina todas las piezas del lienzo',
                 resetAll: 'Empezar de nuevo',
@@ -943,6 +998,9 @@
         let grayModeEnabled = false;
         let legendEnabled = true;
         let legendMode = 'used';
+        let docHeaderEnabled = true;
+        let docFooterEnabled = true;
+        let nameDateEnabled = false;
         let pendingConfirmAction = null;
 
         let activeAction = null;
@@ -983,7 +1041,10 @@
                 !a4GuideEnabled &&
                 !grayModeEnabled &&
                 legendEnabled &&
-                legendMode === 'used'
+                legendMode === 'used' &&
+                docHeaderEnabled &&
+                docFooterEnabled &&
+                !nameDateEnabled
             ) {
                 showToast(tr.toasts.alreadyInitial);
                 return;
@@ -1036,6 +1097,9 @@
                 grayModeEnabled = false;
                 legendEnabled = true;
                 legendMode = 'used';
+                docHeaderEnabled = true;
+                docFooterEnabled = true;
+                nameDateEnabled = false;
                 document.getElementById('legend-mode-select').value = 'used';
 
                 updateOptionsUI();
@@ -1144,10 +1208,19 @@
             document.getElementById('opt-legend-all').textContent = tr.legendAll;
             document.getElementById('opt-legend-total').textContent = tr.legendTotal;
 
-            document.getElementById('btn-clear-all').title = tr.clearAllTitle;
-            document.getElementById('btn-clear-text').textContent = tr.clearAll;
-            document.getElementById('btn-reset-all').title = tr.resetAllTitle;
-            document.getElementById('btn-reset-text').textContent = tr.resetAll;
+            document.getElementById('btn-doc-header').title = tr.docHeaderTitle;
+            document.getElementById('btn-doc-footer').title = tr.docFooterTitle;
+            document.getElementById('btn-name-date').title = tr.nameDateTitle;
+
+            const btnClearAll = document.getElementById('btn-clear-all');
+            if (btnClearAll) btnClearAll.title = tr.clearAllTitle;
+            const btnClearText = document.getElementById('btn-clear-text');
+            if (btnClearText) btnClearText.textContent = tr.clearAll;
+
+            const btnResetAll = document.getElementById('btn-reset-all');
+            if (btnResetAll) btnResetAll.title = tr.resetAllTitle;
+            const btnResetText = document.getElementById('btn-reset-text');
+            if (btnResetText) btnResetText.textContent = tr.resetAll;
 
             document.getElementById('export-heading').textContent = tr.exportHeading;
             document.getElementById('btn-export-pdf').title = tr.pdfTitle;
@@ -1175,42 +1248,60 @@
             const btnMagnet = document.getElementById('btn-magnet');
             document.getElementById('magnet-label').textContent = `${tr.magnetLabel}: ${magnetEnabled ? 'ON' : 'OFF'}`;
             btnMagnet.className = magnetEnabled
-                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
-                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
             const btnGrid = document.getElementById('btn-grid');
             const gridLayer = document.getElementById('grid-layer');
             gridLayer.classList.toggle('hidden', !gridEnabled);
             document.getElementById('grid-label').textContent = `${tr.gridLabel}: ${gridEnabled ? 'ON' : 'OFF'}`;
             btnGrid.className = gridEnabled
-                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
-                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
             const btnA4 = document.getElementById('btn-a4');
             const a4Layer = document.getElementById('a4-guide-layer');
             a4Layer.classList.toggle('hidden', !a4GuideEnabled);
             document.getElementById('a4-label').textContent = `${tr.a4Label}: ${a4GuideEnabled ? 'ON' : 'OFF'}`;
             btnA4.className = a4GuideEnabled
-                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
-                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
             const btnGray = document.getElementById('btn-gray');
             document.getElementById('gray-label').textContent = `${tr.grayLabel}: ${grayModeEnabled ? 'ON' : 'OFF'}`;
             btnGray.className = grayModeEnabled
-                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-900 hover:bg-slate-700 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
-                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-900 hover:bg-slate-700 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
             const btnLegend = document.getElementById('btn-legend');
             document.getElementById('legend-label').textContent = `${tr.legendLabel}: ${legendEnabled ? 'ON' : 'OFF'}`;
             btnLegend.className = legendEnabled
-                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
-                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+                ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2 sm:px-2.5 py-1 rounded-md text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
             const legendOptionsBox = document.getElementById('legend-options-box');
             if (legendOptionsBox) {
                 legendOptionsBox.classList.toggle('opacity-50', !legendEnabled);
                 document.getElementById('legend-mode-select').disabled = !legendEnabled;
             }
+
+            const btnDocHeader = document.getElementById('btn-doc-header');
+            document.getElementById('doc-header-label').textContent = `${tr.docHeaderLabel}: ${docHeaderEnabled ? 'ON' : 'OFF'}`;
+            btnDocHeader.className = docHeaderEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+
+            const btnDocFooter = document.getElementById('btn-doc-footer');
+            document.getElementById('doc-footer-label').textContent = `${tr.docFooterLabel}: ${docFooterEnabled ? 'ON' : 'OFF'}`;
+            btnDocFooter.className = docFooterEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+
+            const btnNameDate = document.getElementById('btn-name-date');
+            document.getElementById('name-date-label').textContent = `${tr.nameDateLabel}: ${nameDateEnabled ? 'ON' : 'OFF'}`;
+            btnNameDate.className = nameDateEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
 
             if (a4GuideEnabled) updateA4GuideGeometry();
             updateLegend();
@@ -1313,8 +1404,9 @@
             const g = geom || getA4GuideMetrics();
             const containerRect = document.getElementById('board-container').getBoundingClientRect();
             const margin = g.margin;
+            const extraBottom = (a4GuideEnabled && docFooterEnabled) ? Math.round(g.height * 0.045) : 0;
             const leftPx = Math.max(8, g.x + margin);
-            const bottomPx = Math.max(8, containerRect.height - (g.y + g.height - margin));
+            const bottomPx = Math.max(8, containerRect.height - (g.y + g.height - margin - extraBottom));
             legendEl.style.left = `${leftPx}px`;
             legendEl.style.bottom = `${bottomPx}px`;
             legendEl.style.maxWidth = `${Math.max(160, g.width - margin * 2)}px`;
@@ -1684,6 +1776,54 @@
             label.setAttribute('x', g.x + 12);
             label.setAttribute('y', Math.max(16, g.y - 8));
 
+            const tr = t();
+            const innerX = g.x + g.margin;
+            const innerY = g.y + g.margin;
+            const innerW = g.width - g.margin * 2;
+            const innerH = g.height - g.margin * 2;
+            const scaleRatio = g.width / (SIDE * (297 / 25));
+
+            const prevHeader = document.getElementById('a4-preview-header');
+            prevHeader.classList.toggle('hidden', !docHeaderEnabled);
+            if (docHeaderEnabled) {
+                const fontSize = Math.max(8, 11 * scaleRatio);
+                const subSize = Math.max(7, 9 * scaleRatio);
+                const headerBottomY = innerY + Math.max(18, 24 * scaleRatio);
+                prevHeader.innerHTML = `
+                    <text x="${innerX + 4}" y="${innerY + fontSize + 2}" font-size="${fontSize}" font-weight="700" fill="#334155">CC Sant Francesc d'Assís - Ferreries</text>
+                    <text x="${innerX + innerW - 4}" y="${innerY + subSize + 3}" font-size="${subSize}" font-weight="600" text-anchor="end" fill="#64748B">${tr.appTitle}</text>
+                    <line x1="${innerX}" y1="${headerBottomY}" x2="${innerX + innerW}" y2="${headerBottomY}" stroke="#CBD5E1" stroke-width="1" />
+                `;
+            }
+
+            const prevNameDate = document.getElementById('a4-preview-namedate');
+            prevNameDate.classList.toggle('hidden', !nameDateEnabled);
+            if (nameDateEnabled) {
+                const ndFont = Math.max(8, 10.5 * scaleRatio);
+                const topOffset = docHeaderEnabled ? Math.max(34, 44 * scaleRatio) : Math.max(14, 18 * scaleRatio);
+                const yLine = innerY + topOffset;
+                const dateLabelX = innerX + innerW * 0.68;
+                prevNameDate.innerHTML = `
+                    <text x="${innerX + 4}" y="${yLine}" font-size="${ndFont}" font-weight="600" fill="#475569">${tr.studentNameField}</text>
+                    <line x1="${innerX + 4 + ndFont * 3.1}" y1="${yLine + 2}" x2="${dateLabelX - 12}" y2="${yLine + 2}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2,2" />
+                    <text x="${dateLabelX}" y="${yLine}" font-size="${ndFont}" font-weight="600" fill="#475569">${tr.studentDateField}</text>
+                    <line x1="${dateLabelX + ndFont * 3.0}" y1="${yLine + 2}" x2="${innerX + innerW - 4}" y2="${yLine + 2}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2,2" />
+                `;
+            }
+
+            const prevFooter = document.getElementById('a4-preview-footer');
+            prevFooter.classList.toggle('hidden', !docFooterEnabled);
+            if (docFooterEnabled) {
+                const fSize = Math.max(7.5, 9.5 * scaleRatio);
+                const lineY = innerY + innerH - Math.max(14, 18 * scaleRatio);
+                const textY = innerY + innerH - Math.max(3, 4 * scaleRatio);
+                prevFooter.innerHTML = `
+                    <line x1="${innerX}" y1="${lineY}" x2="${innerX + innerW}" y2="${lineY}" stroke="#CBD5E1" stroke-width="1" />
+                    <text x="${innerX + 4}" y="${textY}" font-size="${fSize}" font-weight="600" fill="#64748B">CC Sant Francesc d'Assís - Ferreries</text>
+                    <text x="${innerX + innerW - 4}" y="${textY}" font-size="${fSize}" font-weight="700" text-anchor="end" fill="#4F46E5">${tr.appTitle}</text>
+                `;
+            }
+
             positionBoardLegend(document.getElementById('board-legend'), g);
         }
 
@@ -1705,6 +1845,21 @@
 
         function toggleLegend() {
             legendEnabled = !legendEnabled;
+            updateOptionsUI();
+        }
+
+        function toggleDocHeader() {
+            docHeaderEnabled = !docHeaderEnabled;
+            updateOptionsUI();
+        }
+
+        function toggleDocFooter() {
+            docFooterEnabled = !docFooterEnabled;
+            updateOptionsUI();
+        }
+
+        function toggleNameDate() {
+            nameDateEnabled = !nameDateEnabled;
             updateOptionsUI();
         }
 
@@ -1744,8 +1899,12 @@
             const modelCenterX = (minX + maxX) / 2;
             const modelCenterY = (minY + maxY) / 2;
 
-            const topHeaderSpace = titleText ? Math.round(24 * PX_PER_MM) : 0;
-            const bottomFooterSpace = Math.round(14 * PX_PER_MM);
+            let topUsedMm = 10;
+            if (docHeaderEnabled) topUsedMm += 13;
+            if (nameDateEnabled) topUsedMm += 11;
+            if (titleText) topUsedMm += 14;
+            const topHeaderSpace = Math.round(topUsedMm * PX_PER_MM);
+            const bottomFooterSpace = Math.round((docFooterEnabled ? 18 : 10) * PX_PER_MM);
             const targetCenterX = canvasW / 2;
             const targetCenterY = topHeaderSpace + (canvasH - topHeaderSpace - bottomFooterSpace) / 2;
 
@@ -1794,19 +1953,98 @@
                 ctx.restore();
             }
 
-            if (titleText) {
-                ctx.save();
-                ctx.fillStyle = '#0F172A';
-                ctx.font = `800 ${Math.round(9.5 * PX_PER_MM)}px Nunito, Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(titleText, canvasW / 2, Math.round(15 * PX_PER_MM));
+            const marginPx = Math.round(12 * PX_PER_MM);
+            let currentTopMm = 10;
 
+            if (docHeaderEnabled) {
+                ctx.save();
+                const headerY = Math.round((currentTopMm + 4.5) * PX_PER_MM);
+                const logoImg = document.querySelector('header img');
+                let textStartX = marginPx;
+
+                if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+                    const logoSize = Math.round(8.5 * PX_PER_MM);
+                    try {
+                        ctx.drawImage(logoImg, marginPx, Math.round(currentTopMm * PX_PER_MM), logoSize, logoSize);
+                        textStartX = marginPx + logoSize + Math.round(2.5 * PX_PER_MM);
+                    } catch (e) {
+                        textStartX = marginPx;
+                    }
+                }
+
+                ctx.fillStyle = '#1E293B';
+                ctx.font = `700 ${Math.round(3.6 * PX_PER_MM)}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText("CC Sant Francesc d'Assís - Ferreries", textStartX, headerY);
+
+                ctx.fillStyle = '#64748B';
+                ctx.font = `600 ${Math.round(3.1 * PX_PER_MM)}px Inter, sans-serif`;
+                ctx.textAlign = 'right';
+                ctx.fillText(tr.appTitle, canvasW - marginPx, headerY);
+
+                const lineY = Math.round((currentTopMm + 10) * PX_PER_MM);
                 ctx.strokeStyle = '#CBD5E1';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(Math.round(25 * PX_PER_MM), Math.round(23 * PX_PER_MM));
-                ctx.lineTo(canvasW - Math.round(25 * PX_PER_MM), Math.round(23 * PX_PER_MM));
+                ctx.moveTo(marginPx, lineY);
+                ctx.lineTo(canvasW - marginPx, lineY);
+                ctx.stroke();
+                ctx.restore();
+
+                currentTopMm += 13;
+            }
+
+            if (nameDateEnabled) {
+                ctx.save();
+                const ndY = Math.round((currentTopMm + 5.5) * PX_PER_MM);
+                ctx.fillStyle = '#334155';
+                ctx.font = `600 ${Math.round(3.8 * PX_PER_MM)}px Inter, sans-serif`;
+                ctx.textBaseline = 'alphabetic';
+
+                ctx.textAlign = 'left';
+                const nameLabel = tr.studentNameField;
+                ctx.fillText(nameLabel, marginPx, ndY);
+                const nameLabelW = ctx.measureText(nameLabel).width;
+
+                const dateLabel = tr.studentDateField;
+                const dateStartX = canvasW - marginPx - Math.round(68 * PX_PER_MM);
+                ctx.fillText(dateLabel, dateStartX, ndY);
+                const dateLabelW = ctx.measureText(dateLabel).width;
+
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([4, 4]);
+
+                ctx.beginPath();
+                ctx.moveTo(marginPx + nameLabelW + Math.round(2.5 * PX_PER_MM), ndY + 2);
+                ctx.lineTo(dateStartX - Math.round(6 * PX_PER_MM), ndY + 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(dateStartX + dateLabelW + Math.round(2.5 * PX_PER_MM), ndY + 2);
+                ctx.lineTo(canvasW - marginPx, ndY + 2);
+                ctx.stroke();
+
+                ctx.restore();
+                currentTopMm += 11;
+            }
+
+            if (titleText) {
+                ctx.save();
+                const titleCenterY = Math.round((currentTopMm + 6.5) * PX_PER_MM);
+                ctx.fillStyle = '#0F172A';
+                ctx.font = `800 ${Math.round(8.5 * PX_PER_MM)}px Nunito, Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(titleText, canvasW / 2, titleCenterY);
+
+                const titleLineY = Math.round((currentTopMm + 12.5) * PX_PER_MM);
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(Math.round(25 * PX_PER_MM), titleLineY);
+                ctx.lineTo(canvasW - Math.round(25 * PX_PER_MM), titleLineY);
                 ctx.stroke();
                 ctx.restore();
             }
@@ -1875,8 +2113,9 @@
 
                 const boxW = padX * 2 + contentW;
                 const boxH = padY * 2 + headerH + rowH;
-                const boxX = Math.round(10 * PX_PER_MM);
-                const boxY = canvasH - Math.round(10 * PX_PER_MM) - boxH;
+                const boxX = Math.round(12 * PX_PER_MM);
+                const boxBottomMarginMm = docFooterEnabled ? 17 : 10;
+                const boxY = canvasH - Math.round(boxBottomMarginMm * PX_PER_MM) - boxH;
 
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
                 ctx.strokeStyle = '#CBD5E1';
@@ -1960,13 +2199,30 @@
                 ctx.restore();
             }
 
-            ctx.save();
-            ctx.fillStyle = '#94A3B8';
-            ctx.font = `500 ${Math.round(2.6 * PX_PER_MM)}px Inter, sans-serif`;
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'bottom';
-            ctx.fillText("CC Sant Francesc d'Assís - Ferreries", canvasW - Math.round(10 * PX_PER_MM), canvasH - Math.round(6 * PX_PER_MM));
-            ctx.restore();
+            if (docFooterEnabled) {
+                ctx.save();
+                const footerLineY = canvasH - Math.round(13.5 * PX_PER_MM);
+                const footerTextY = canvasH - Math.round(7.5 * PX_PER_MM);
+
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(marginPx, footerLineY);
+                ctx.lineTo(canvasW - marginPx, footerLineY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#475569';
+                ctx.font = `600 ${Math.round(3.1 * PX_PER_MM)}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText("CC Sant Francesc d'Assís - Ferreries", marginPx, footerTextY);
+
+                ctx.fillStyle = '#4338CA';
+                ctx.font = `700 ${Math.round(3.1 * PX_PER_MM)}px Nunito, Inter, sans-serif`;
+                ctx.textAlign = 'right';
+                ctx.fillText(tr.appTitle, canvasW - marginPx, footerTextY);
+                ctx.restore();
+            }
 
             selectedId = prevSelected;
             renderPieces();
