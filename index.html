@@ -100,13 +100,14 @@
                 <span>📄</span> <span id="a4-label">Full A4: OFF</span>
             </button>
 
-            <button id="btn-gray" onclick="toggleGrayMode()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Converteix les peces en silueta grisa sense contorn">
-                <span>🌗</span> <span id="gray-label">Silueta: OFF</span>
-            </button>
-
-            <button id="btn-outline" onclick="toggleOutlineMode()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Mostra les peces en blanc amb contorn en línia negra">
-                <span>⬜</span> <span id="outline-label">Contorn: OFF</span>
-            </button>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 shrink-0">
+                <span id="piece-style-label" class="text-xs font-medium text-slate-600 shrink-0">🎨 Tipus de peça:</span>
+                <select id="piece-style-select" onchange="setPieceStyle(this.value)" class="px-1.5 py-0.5 rounded-md text-[11px] sm:text-xs font-medium bg-white text-slate-700 border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer" title="Escull l'estil visual de les peces">
+                    <option id="opt-style-color" value="color">Peça acolorida</option>
+                    <option id="opt-style-silhouette" value="silhouette">Silueta</option>
+                    <option id="opt-style-outline" value="outline">Contorn</option>
+                </select>
+            </div>
 
             <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5 shrink-0">
                 <button id="btn-legend" onclick="toggleLegend()" class="px-2 sm:px-2.5 py-1 rounded-md text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0" title="Inclou el recompte de peces a la cantonada inferior esquerra del full A4">
@@ -163,6 +164,26 @@
                     <span id="board-legend-total" class="text-[9px] font-extrabold text-slate-900"></span>
                 </div>
                 <div id="board-legend-items" class="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1 pb-1 px-1"></div>
+            </div>
+
+            <!-- Finestra flotant de tecles ràpides (plegable) -->
+            <div id="shortcuts-panel" class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 flex flex-col items-end gap-1.5">
+                <button
+                    id="shortcuts-toggle-btn"
+                    type="button"
+                    onclick="toggleShortcutsPanel()"
+                    class="px-2.5 py-1 rounded-lg bg-white/95 hover:bg-white border border-slate-200 shadow-sm text-[11px] font-bold text-slate-700 flex items-center gap-1.5 transition"
+                >
+                    <span>⌨️</span>
+                    <span id="shortcuts-toggle-label">Dreceres</span>
+                </button>
+                <div id="shortcuts-body" class="bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-2.5 shadow-md text-[11px] text-slate-600 w-52 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-100">
+                        <span id="shortcuts-title" class="font-extrabold text-slate-800 uppercase tracking-wider text-[10px]">Tecles ràpides</span>
+                        <button type="button" onclick="toggleShortcutsPanel(false)" class="text-slate-400 hover:text-slate-700 font-bold leading-none px-1" title="Amaga">✕</button>
+                    </div>
+                    <div id="shortcuts-list" class="space-y-1"></div>
+                </div>
             </div>
 
             <!-- Controls flotants inferiors -->
@@ -319,6 +340,17 @@
                 totalPiecesExport: 'Total peces:',
                 statusPieces: 'Peces',
                 statusControls: 'Arrossega el cercle blau o usa la roda / fletxes ←/→: girar 5° • Supr: esborrar',
+                shortcutsToggle: 'Dreceres',
+                shortcutsTitle: 'Tecles ràpides',
+                shortcutsItems: [
+                    ['C', 'Peça en color'],
+                    ['G', 'Silueta (grisa)'],
+                    ['V', 'Contorn (vora)'],
+                    ['← / →', 'Girar peça 5°'],
+                    ['Ctrl/Cmd+D', 'Duplicar peça'],
+                    ['Supr', 'Esborrar peça'],
+                    ['Esc', 'Tancar finestres']
+                ],
                 optionsHeading: 'Opcions',
                 magnetLabel: 'Imant',
                 magnetTitle: 'Encaixa automàticament vèrtexs i costats',
@@ -330,6 +362,11 @@
                 grayTitle: 'Converteix les peces en silueta grisa sense contorn',
                 outlineLabel: 'Contorn',
                 outlineTitle: 'Mostra les peces en blanc amb contorn en línia negra',
+                pieceStyleLabel: '🎨 Tipus de peça:',
+                pieceStyleTitle: 'Escull l\'estil visual de les peces',
+                pieceStyleColor: 'Peça acolorida',
+                pieceStyleSilhouette: 'Silueta',
+                pieceStyleOutline: 'Contorn',
                 legendLabel: 'Llegenda',
                 legendTitle: 'Inclou el recompte de peces a la cantonada inferior esquerra del full A4',
                 legendTypeLabel: 'Tipus a llegenda',
@@ -402,14 +439,24 @@
                         </div>
                         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                             <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                                <span>🛠️</span> Opcions del tauler (barra dreta)
+                                <span>🛠️</span> Opcions visuals (barra superior)
                             </h3>
                             <ul class="space-y-1.5 list-disc pl-5">
                                 <li><strong>🧲 Imant:</strong> Encaixa automàticament els vèrtexs de les peces entre si (i amb la graella si està activa).</li>
                                 <li><strong>📐 Graella:</strong> Mostra o amaga la malla isomètrica de triangles (també s'inclou al PDF/PNG si està activa).</li>
                                 <li><strong>📄 Full A4:</strong> Dibuixa els límits exactes d'un full A4 horitzontal per comprovar que el model hi càpiga.</li>
-                                <li><strong>🌗 Silueta:</strong> Converteix totes les peces en ombra grisa sense línies interiors (ideal per crear plantilles repte).</li>
-                                <li><strong>📊 Llegenda:</strong> Mostra a la cantonada inferior esquerra del full A4 el recompte exacte de peces utilitzades.</li>
+                                <li><strong>🎨 Tipus de peça:</strong> Escull l'estil de la pròxima peça (<em>Peça acolorida</em>, <em>Silueta</em> o <em>Contorn</em>) per poder-les <strong>combinar lliurement</strong>. Si tens una peça seleccionada, en canviarà l'estil individualment. També pots usar les tecles <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">C</kbd> (color), <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">G</kbd> (grisa/silueta) i <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">V</kbd> (vora/contorn).</li>
+                                <li><strong>📊 Llegenda:</strong> Mostra el requadre inferior esquerre en format de 2 columnes (estil en blanc i negre). Al desplegable pots triar <em>Només usades</em>, <em>Tots els tipus (6)</em>, <em>Només total</em> o <em>Llegenda en blanc</em> per escriure-hi la quantitat a mà.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                            <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span>📄</span> Opcions del full i accions (barra dreta)
+                            </h3>
+                            <ul class="space-y-1.5 list-disc pl-5">
+                                <li><strong>🏫 Encapçalament:</strong> Inclou el logotip i el nom del centre a la part superior del full A4.</li>
+                                <li><strong>✍️ Nom i data:</strong> Afegeix les línies de <em>Nom</em> i <em>Data</em> per emplenar.</li>
+                                <li><strong>🗑️ Esborra tot:</strong> Elimina totes les peces del llençol mantenint el títol i la configuració actual.</li>
                             </ul>
                         </div>
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
@@ -445,6 +492,17 @@
                 totalPiecesExport: 'Piezak guztira:',
                 statusPieces: 'Piezak',
                 statusControls: 'Arrastatu zirkulu urdina edo erabili gurpila / geziak ←/→: biratu 5° • Supr: ezabatu',
+                shortcutsToggle: 'Lasterbideak',
+                shortcutsTitle: 'Laster-teklak',
+                shortcutsItems: [
+                    ['C', 'Pieza kolorez'],
+                    ['G', 'Silueta (grisa)'],
+                    ['V', 'Ingerada (ertza)'],
+                    ['← / →', 'Biratu pieza 5°'],
+                    ['Ctrl/Cmd+D', 'Bikoiztu pieza'],
+                    ['Supr', 'Ezabatu pieza'],
+                    ['Esc', 'Itxi leihoak']
+                ],
                 optionsHeading: 'Aukerak',
                 magnetLabel: 'Imana',
                 magnetTitle: 'Ahokatu automatikoki erpinak eta aldeak',
@@ -456,6 +514,11 @@
                 grayTitle: 'Bihurtu piezak ingerada gabeko silueta gris',
                 outlineLabel: 'Ingerada',
                 outlineTitle: 'Erakutsi piezak zuriz eta lerro beltzezko ingeradarekin',
+                pieceStyleLabel: '🎨 Pieza mota:',
+                pieceStyleTitle: 'Aukeratu piezen itxura bisuala',
+                pieceStyleColor: 'Pieza koloreztatua',
+                pieceStyleSilhouette: 'Silueta',
+                pieceStyleOutline: 'Ingerada',
                 legendLabel: 'Legenda',
                 legendTitle: 'Sartu piezen zenbaketa A4 orriaren beheko ezkerreko izkinan',
                 legendTypeLabel: 'Legenda mota',
@@ -528,14 +591,24 @@
                         </div>
                         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                             <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                                <span>🛠️</span> Oihalaren aukerak (eskuineko barra)
+                                <span>🛠️</span> Aukera bisualak (goiko barra)
                             </h3>
                             <ul class="space-y-1.5 list-disc pl-5">
                                 <li><strong>🧲 Imana:</strong> Piezen erpinak automatikoki ahokatzen ditu elkarrekin (eta saretarekin aktibatuta badago).</li>
                                 <li><strong>📐 Sareta:</strong> Triangeluen sare isometrikoa erakusten edo ezkutatzen du (PDF/PNGan ere sartzen da aktibatuta badago).</li>
                                 <li><strong>📄 A4 orria:</strong> A4 orri horizontal baten benetako mugak marrazten ditu eredua sartzen dela egiaztatzeko.</li>
-                                <li><strong>🌗 Silueta:</strong> Pieza guztiak barne-lerro gabeko itzal gris bihurtzen ditu (erronka-txantiloiak sortzeko aproposa).</li>
-                                <li><strong>📊 Legenda:</strong> Erabilitako piezen zenbaketa zehatza erakusten du A4 orriaren beheko ezkerreko izkinan.</li>
+                                <li><strong>🎨 Pieza mota:</strong> Aukeratu hurrengo piezaren estiloa (<em>Pieza koloreztatua</em>, <em>Silueta</em> edo <em>Ingerada</em>) eredu berean <strong>nahasteko</strong>. Pieza bat hautatuta baduzu, bere estiloa aldatuko da. Teklak ere erabil ditzakezu: <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">C</kbd> (kolorea), <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">G</kbd> (grisa/silueta) eta <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">V</kbd> (ertza/ingerada).</li>
+                                <li><strong>📊 Legenda:</strong> Beheko ezkerreko izkinan 2 zutabeko laukia erakusten du (zuri-beltzean). Goitibeherakoan <em>Erabilitakoak soilik</em>, <em>Mota guztiak (6)</em>, <em>Guztira soilik</em> edo <em>Legenda zurian</em> aukera dezakezu kopurua eskuz idazteko.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                            <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span>📄</span> Orriaren aukerak eta ekintzak (eskuineko barra)
+                            </h3>
+                            <ul class="space-y-1.5 list-disc pl-5">
+                                <li><strong>🏫 Goiburua:</strong> Ikastetxearen logotipoa eta izena sartzen ditu A4 orriaren goialdean.</li>
+                                <li><strong>✍️ Izena eta data:</strong> <em>Izena</em> eta <em>Data</em> betetzeko lerroak gehitzen ditu.</li>
+                                <li><strong>🗑️ Ezabatu dena:</strong> Oihaleko pieza guztiak ezabatzen ditu, izenburua eta konfigurazioa mantenduz.</li>
                             </ul>
                         </div>
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
@@ -571,6 +644,17 @@
                 totalPiecesExport: 'Total pezas:',
                 statusPieces: 'Pezas',
                 statusControls: 'Arrastra o círculo azul ou usa a roda / frechas ←/→: xirar 5° • Supr: borrar',
+                shortcutsToggle: 'Atallos',
+                shortcutsTitle: 'Teclas rápidas',
+                shortcutsItems: [
+                    ['C', 'Peza en cor'],
+                    ['G', 'Silueta (gris)'],
+                    ['V', 'Contorno (bordo)'],
+                    ['← / →', 'Xirar peza 5°'],
+                    ['Ctrl/Cmd+D', 'Duplicar peza'],
+                    ['Supr', 'Borrar peza'],
+                    ['Esc', 'Pechar xanelas']
+                ],
                 optionsHeading: 'Opcións',
                 magnetLabel: 'Imán',
                 magnetTitle: 'Encaixa automaticamente vértices e lados',
@@ -582,6 +666,11 @@
                 grayTitle: 'Converte as pezas en silueta gris sen contorno',
                 outlineLabel: 'Contorno',
                 outlineTitle: 'Mostra as pezas en branco con contorno en liña negra',
+                pieceStyleLabel: '🎨 Tipo de peza:',
+                pieceStyleTitle: 'Escolle o estilo visual das pezas',
+                pieceStyleColor: 'Peza coloreada',
+                pieceStyleSilhouette: 'Silueta',
+                pieceStyleOutline: 'Contorno',
                 legendLabel: 'Lenda',
                 legendTitle: 'Inclúe o reconto de pezas na esquina inferior esquerda da folla A4',
                 legendTypeLabel: 'Tipos na lenda',
@@ -654,14 +743,24 @@
                         </div>
                         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                             <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                                <span>🛠️</span> Opcións do taboleiro (barra dereita)
+                                <span>🛠️</span> Opcións visuais (barra superior)
                             </h3>
                             <ul class="space-y-1.5 list-disc pl-5">
                                 <li><strong>🧲 Imán:</strong> Encaixa automaticamente os vértices das pezas entre si (e coa grella se está activa).</li>
                                 <li><strong>📐 Grella:</strong> Mostra ou agocha a malla isométrica de triángulos (tamén se inclúe no PDF/PNG se está activa).</li>
                                 <li><strong>📄 Folla A4:</strong> Debuxa os límites exactos dunha folla A4 horizontal para comprobar que o modelo colle.</li>
-                                <li><strong>🌗 Silueta:</strong> Converte todas as pezas en sombra gris sen liñas interiores (ideal para crear modelos reto).</li>
-                                <li><strong>📊 Lenda:</strong> Mostra na esquina inferior esquerda da folla A4 o reconto exacto de pezas empregadas.</li>
+                                <li><strong>🎨 Tipo de peza:</strong> Escolle o estilo da seguinte peza (<em>Peza coloreada</em>, <em>Silueta</em> ou <em>Contorno</em>) para podelas <strong>combinar libremente</strong>. Se tes unha peza seleccionada, cambiaralle o estilo. Tamén podes usar as teclas <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">C</kbd> (cor), <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">G</kbd> (gris/silueta) e <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">V</kbd> (bordo/contorno).</li>
+                                <li><strong>📊 Lenda:</strong> Mostra o recadro inferior esquerdo en formato de 2 columnas (en branco e negro). No despregable podes escoller <em>Só usadas</em>, <em>Todos os tipos (6)</em>, <em>Só total</em> ou <em>Lenda en branco</em> para escribir a cantidade á man.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                            <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span>📄</span> Opcións da folla e accións (barra dereita)
+                            </h3>
+                            <ul class="space-y-1.5 list-disc pl-5">
+                                <li><strong>🏫 Cabeceira:</strong> Inclúe o logotipo e o nome do centro na parte superior da folla A4.</li>
+                                <li><strong>✍️ Nome e data:</strong> Engade as liñas de <em>Nome</em> e <em>Data</em> para cubrir.</li>
+                                <li><strong>🗑️ Borrar todo:</strong> Elimina todas as pezas do lenzo mantendo o título e a configuración actual.</li>
                             </ul>
                         </div>
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
@@ -697,6 +796,17 @@
                 totalPiecesExport: 'Total pieces:',
                 statusPieces: 'Pieces',
                 statusControls: 'Drag blue circle or use scroll wheel / ←/→ arrows: rotate 5° • Del: delete',
+                shortcutsToggle: 'Shortcuts',
+                shortcutsTitle: 'Keyboard shortcuts',
+                shortcutsItems: [
+                    ['C', 'Colored piece'],
+                    ['G', 'Silhouette (grey)'],
+                    ['V', 'Outline (border)'],
+                    ['← / →', 'Rotate piece 5°'],
+                    ['Ctrl/Cmd+D', 'Duplicate piece'],
+                    ['Del', 'Delete piece'],
+                    ['Esc', 'Close windows']
+                ],
                 optionsHeading: 'Options',
                 magnetLabel: 'Snap',
                 magnetTitle: 'Automatically snap vertices and edges',
@@ -708,6 +818,11 @@
                 grayTitle: 'Convert pieces into an unoutlined grey silhouette',
                 outlineLabel: 'Outline',
                 outlineTitle: 'Show pieces in white with a black line outline',
+                pieceStyleLabel: '🎨 Piece style:',
+                pieceStyleTitle: 'Choose the visual style of the pieces',
+                pieceStyleColor: 'Colored piece',
+                pieceStyleSilhouette: 'Silhouette',
+                pieceStyleOutline: 'Outline',
                 legendLabel: 'Legend',
                 legendTitle: 'Include piece count in the bottom-left corner of the A4 sheet',
                 legendTypeLabel: 'Legend display',
@@ -780,14 +895,24 @@
                         </div>
                         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                             <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                                <span>🛠️</span> Board options (right sidebar)
+                                <span>🛠️</span> Visual options (top bar)
                             </h3>
                             <ul class="space-y-1.5 list-disc pl-5">
                                 <li><strong>🧲 Snap:</strong> Automatically snaps piece vertices together (and to the grid when enabled).</li>
                                 <li><strong>📐 Grid:</strong> Shows or hides the isometric triangle grid (also included in PDF/PNG when active).</li>
                                 <li><strong>📄 A4 Sheet:</strong> Displays the exact boundaries of a landscape A4 sheet so you can check the fit.</li>
-                                <li><strong>🌗 Silhouette:</strong> Turns all pieces into a solid grey shadow without inner lines (ideal for puzzle templates).</li>
-                                <li><strong>📊 Legend:</strong> Displays the exact count of pieces used in the bottom-left corner of the A4 sheet.</li>
+                                <li><strong>🎨 Piece style:</strong> Choose the style for the next piece (<em>Colored piece</em>, <em>Silhouette</em>, or <em>Outline</em>) so you can <strong>freely combine them</strong>. With a piece selected, it changes that piece individually. Shortcuts: <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">C</kbd> (color), <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">G</kbd> (grey/silhouette), and <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">V</kbd> (outline).</li>
+                                <li><strong>📊 Legend:</strong> Displays the bottom-left 2-column box (black & white style). Use the dropdown to choose <em>Used only</em>, <em>All types (6)</em>, <em>Total only</em>, or <em>Blank legend</em> to write quantities by hand.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                            <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span>📄</span> Sheet options & actions (right sidebar)
+                            </h3>
+                            <ul class="space-y-1.5 list-disc pl-5">
+                                <li><strong>🏫 Header:</strong> Includes the school logo and name at the top of the A4 sheet.</li>
+                                <li><strong>✍️ Name & date:</strong> Adds <em>Name</em> and <em>Date</em> lines to fill in.</li>
+                                <li><strong>🗑️ Clear all:</strong> Removes all pieces from the canvas while keeping the title and current settings.</li>
                             </ul>
                         </div>
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
@@ -823,6 +948,17 @@
                 totalPiecesExport: 'Total piezas:',
                 statusPieces: 'Piezas',
                 statusControls: 'Arrastra el círculo azul o usa la rueda / flechas ←/→: girar 5° • Supr: borrar',
+                shortcutsToggle: 'Atajos',
+                shortcutsTitle: 'Teclas rápidas',
+                shortcutsItems: [
+                    ['C', 'Pieza en color'],
+                    ['G', 'Silueta (gris)'],
+                    ['V', 'Contorno (borde)'],
+                    ['← / →', 'Girar pieza 5°'],
+                    ['Ctrl/Cmd+D', 'Duplicar pieza'],
+                    ['Supr', 'Borrar pieza'],
+                    ['Esc', 'Cerrar ventanas']
+                ],
                 optionsHeading: 'Opciones',
                 magnetLabel: 'Imán',
                 magnetTitle: 'Encaja automáticamente vértices y lados',
@@ -834,6 +970,11 @@
                 grayTitle: 'Convierte las piezas en silueta gris sin contorno',
                 outlineLabel: 'Contorno',
                 outlineTitle: 'Muestra las piezas en blanco con contorno en línea negra',
+                pieceStyleLabel: '🎨 Tipo de pieza:',
+                pieceStyleTitle: 'Elige el estilo visual de las piezas',
+                pieceStyleColor: 'Pieza coloreada',
+                pieceStyleSilhouette: 'Silueta',
+                pieceStyleOutline: 'Contorno',
                 legendLabel: 'Leyenda',
                 legendTitle: 'Incluye el recuento de piezas en la esquina inferior izquierda de la hoja A4',
                 legendTypeLabel: 'Tipos en leyenda',
@@ -906,14 +1047,24 @@
                         </div>
                         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                             <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                                <span>🛠️</span> Opciones del tablero (barra derecha)
+                                <span>🛠️</span> Opciones visuales (barra superior)
                             </h3>
                             <ul class="space-y-1.5 list-disc pl-5">
                                 <li><strong>🧲 Imán:</strong> Encaja automáticamente los vértices de las piezas entre sí (y con la rejilla si está activa).</li>
                                 <li><strong>📐 Rejilla:</strong> Muestra u oculta la malla isométrica de triángulos (también se incluye en el PDF/PNG si está activa).</li>
                                 <li><strong>📄 Hoja A4:</strong> Dibuja los límites exactos de una hoja A4 horizontal para comprobar que el modelo cabe.</li>
-                                <li><strong>🌗 Silueta:</strong> Convierte todas las piezas en sombra gris sin líneas interiores (ideal para crear plantillas reto).</li>
-                                <li><strong>📊 Leyenda:</strong> Muestra en la esquina inferior izquierda de la hoja A4 el recuento exacto de piezas utilizadas.</li>
+                                <li><strong>🎨 Tipo de pieza:</strong> Elige el estilo de la siguiente pieza (<em>Pieza coloreada</em>, <em>Silueta</em> o <em>Contorno</em>) para poder <strong>combinarlas libremente</strong>. Si tienes una pieza seleccionada, cambiará su estilo individualmente. También puedes usar las teclas <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">C</kbd> (color), <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">G</kbd> (gris/silueta) y <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-semibold">V</kbd> (borde/contorno).</li>
+                                <li><strong>📊 Leyenda:</strong> Muestra el recuadro inferior izquierdo en formato de 2 columnas (en blanco y negro). En el desplegable puedes elegir <em>Solo usadas</em>, <em>Todos los tipos (6)</em>, <em>Solo total</em> o <em>Leyenda en blanco</em> para escribir la cantidad a mano.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                            <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span>📄</span> Opciones de la hoja y acciones (barra derecha)
+                            </h3>
+                            <ul class="space-y-1.5 list-disc pl-5">
+                                <li><strong>🏫 Encabezado:</strong> Incluye el logotipo y el nombre del centro en la parte superior de la hoja A4.</li>
+                                <li><strong>✍️ Nombre y fecha:</strong> Añade las líneas de <em>Nombre</em> y <em>Fecha</em> para rellenar.</li>
+                                <li><strong>🗑️ Borrar todo:</strong> Elimina todas las piezas del lienzo manteniendo el título y la configuración actual.</li>
                             </ul>
                         </div>
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
@@ -1006,13 +1157,13 @@
         let magnetEnabled = true;
         let gridEnabled = false;
         let a4GuideEnabled = false;
-        let grayModeEnabled = false;
-        let outlineModeEnabled = false;
+        let currentPieceStyle = 'color';
         let legendEnabled = true;
         let legendMode = 'used';
         let docHeaderEnabled = true;
         let nameDateEnabled = false;
         let writeLegendEnabled = false;
+        let shortcutsPanelOpen = true;
         let pendingConfirmAction = null;
 
         let activeAction = null;
@@ -1038,6 +1189,29 @@
             modal.classList.toggle('hidden', !show);
         }
 
+        function toggleShortcutsPanel(forceState) {
+            shortcutsPanelOpen = typeof forceState === 'boolean' ? forceState : !shortcutsPanelOpen;
+            const body = document.getElementById('shortcuts-body');
+            if (body) body.classList.toggle('hidden', !shortcutsPanelOpen);
+        }
+
+        function renderShortcutsPanel() {
+            const tr = t();
+            const toggleLabel = document.getElementById('shortcuts-toggle-label');
+            const titleEl = document.getElementById('shortcuts-title');
+            const listEl = document.getElementById('shortcuts-list');
+            if (toggleLabel) toggleLabel.textContent = tr.shortcutsToggle;
+            if (titleEl) titleEl.textContent = tr.shortcutsTitle;
+            if (listEl && Array.isArray(tr.shortcutsItems)) {
+                listEl.innerHTML = tr.shortcutsItems.map(([key, desc]) => `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-600">${desc}</span>
+                        <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-bold text-slate-700 shrink-0">${key}</kbd>
+                    </div>
+                `).join('');
+            }
+        }
+
         function openConfirmModal(actionType) {
             const tr = t();
             if (actionType === 'clear' && pieces.length === 0) {
@@ -1051,8 +1225,7 @@
                 magnetEnabled &&
                 !gridEnabled &&
                 !a4GuideEnabled &&
-                !grayModeEnabled &&
-                !outlineModeEnabled &&
+                currentPieceStyle === 'color' &&
                 legendEnabled &&
                 legendMode === 'used' &&
                 docHeaderEnabled &&
@@ -1107,14 +1280,15 @@
                 magnetEnabled = true;
                 gridEnabled = false;
                 a4GuideEnabled = false;
-                grayModeEnabled = false;
-                outlineModeEnabled = false;
+                currentPieceStyle = 'color';
                 legendEnabled = true;
                 legendMode = 'used';
                 docHeaderEnabled = true;
                 nameDateEnabled = false;
                 writeLegendEnabled = false;
                 document.getElementById('legend-mode-select').value = 'used';
+                const styleSelect = document.getElementById('piece-style-select');
+                if (styleSelect) styleSelect.value = 'color';
 
                 updateOptionsUI();
                 renderPieces();
@@ -1213,8 +1387,16 @@
             document.getElementById('btn-magnet').title = tr.magnetTitle;
             document.getElementById('btn-grid').title = tr.gridTitle;
             document.getElementById('btn-a4').title = tr.a4Title;
-            document.getElementById('btn-gray').title = tr.grayTitle;
-            document.getElementById('btn-outline').title = tr.outlineTitle;
+            const styleLabel = document.getElementById('piece-style-label');
+            if (styleLabel) styleLabel.textContent = tr.pieceStyleLabel;
+            const styleSelect = document.getElementById('piece-style-select');
+            if (styleSelect) styleSelect.title = tr.pieceStyleTitle;
+            const optColor = document.getElementById('opt-style-color');
+            if (optColor) optColor.textContent = tr.pieceStyleColor;
+            const optSilhouette = document.getElementById('opt-style-silhouette');
+            if (optSilhouette) optSilhouette.textContent = tr.pieceStyleSilhouette;
+            const optOutline = document.getElementById('opt-style-outline');
+            if (optOutline) optOutline.textContent = tr.pieceStyleOutline;
             document.getElementById('btn-legend').title = tr.legendTitle;
 
             document.getElementById('legend-type-label').textContent = tr.legendTypeLabel;
@@ -1255,6 +1437,7 @@
             document.getElementById('confirm-cancel-btn').textContent = tr.confirm.cancel;
 
             renderLanguageSwitcher();
+            renderShortcutsPanel();
             initPalette();
             updateOptionsUI();
             updateLegend();
@@ -1285,17 +1468,11 @@
                 ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0'
                 : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
-            const btnGray = document.getElementById('btn-gray');
-            document.getElementById('gray-label').textContent = `${tr.grayLabel}: ${grayModeEnabled ? 'ON' : 'OFF'}`;
-            btnGray.className = grayModeEnabled
-                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-900 hover:bg-slate-700 transition flex items-center gap-1.5 shrink-0'
-                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
-
-            const btnOutline = document.getElementById('btn-outline');
-            document.getElementById('outline-label').textContent = `${tr.outlineLabel}: ${outlineModeEnabled ? 'ON' : 'OFF'}`;
-            btnOutline.className = outlineModeEnabled
-                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 border-2 border-slate-900 hover:bg-slate-50 transition flex items-center gap-1.5 shrink-0'
-                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
+            const styleSelect = document.getElementById('piece-style-select');
+            if (styleSelect) {
+                const selectedPiece = selectedId !== null ? pieces.find(p => p.id === selectedId) : null;
+                styleSelect.value = selectedPiece ? (selectedPiece.style || 'color') : currentPieceStyle;
+            }
 
             const btnLegend = document.getElementById('btn-legend');
             document.getElementById('legend-label').textContent = `${tr.legendLabel}: ${legendEnabled ? 'ON' : 'OFF'}`;
@@ -1333,6 +1510,19 @@
             updateLegend();
         }
 
+        function setPieceStyle(style) {
+            currentPieceStyle = style;
+            if (selectedId !== null) {
+                const selectedPiece = pieces.find(p => p.id === selectedId);
+                if (selectedPiece) {
+                    selectedPiece.style = style;
+                }
+            }
+            initPalette();
+            renderPieces();
+            updateOptionsUI();
+        }
+
         function setLegendMode(mode) {
             legendMode = mode;
             writeLegendEnabled = (mode === 'blank');
@@ -1364,12 +1554,14 @@
                 btn.title = tr.dragPieceTitle.replace('{name}', pieceName);
 
                 const pts = shape.vertices.map(v => `${v[0] * 0.42},${v[1] * 0.42}`).join(' ');
+                const previewFill = currentPieceStyle === 'silhouette' ? '#94A3B8' : (currentPieceStyle === 'outline' ? '#FFFFFF' : shape.fill);
+                const previewStroke = currentPieceStyle === 'silhouette' ? 'none' : (currentPieceStyle === 'outline' ? '#000000' : shape.stroke);
                 btn.innerHTML = `
                     <span id="palette-badge-${type}" class="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold flex items-center justify-center leading-none transition-colors">
                         0
                     </span>
                     <svg viewBox="-40 -40 80 80" class="w-10 h-10 sm:w-14 sm:h-14 overflow-visible pointer-events-none">
-                        <polygon points="${pts}" fill="${shape.fill}" stroke="${shape.stroke}" stroke-width="2.5" stroke-linejoin="round" />
+                        <polygon points="${pts}" fill="${previewFill}" stroke="${previewStroke}" stroke-width="2.5" stroke-linejoin="round" />
                     </svg>
                     <span class="text-[10px] sm:text-[11px] font-medium text-slate-600 mt-0.5 hidden sm:block text-center leading-tight">${pieceName}</span>
                 `;
@@ -1382,7 +1574,8 @@
                         type,
                         x: pt.x,
                         y: pt.y,
-                        angle: 0
+                        angle: 0,
+                        style: currentPieceStyle
                     };
                     pieces.push(newPiece);
                     selectedId = newPiece.id;
@@ -1536,10 +1729,11 @@
                 const pts = shape.vertices.map(v => v.join(',')).join(' ');
                 poly.setAttribute('points', pts);
 
-                if (grayModeEnabled) {
+                const pStyle = piece.style || 'color';
+                if (pStyle === 'silhouette') {
                     poly.setAttribute('fill', '#94A3B8');
                     poly.setAttribute('stroke', 'none');
-                } else if (outlineModeEnabled) {
+                } else if (pStyle === 'outline') {
                     poly.setAttribute('fill', '#FFFFFF');
                     poly.setAttribute('stroke', isSelected ? '#3B82F6' : '#000000');
                     poly.setAttribute('stroke-width', isSelected ? '3' : '2');
@@ -1566,6 +1760,7 @@
                         isNewFromPalette: false
                     };
                     renderPieces();
+                    updateOptionsUI();
                 });
 
                 g.appendChild(poly);
@@ -1706,6 +1901,7 @@
             if (selectedId !== null) {
                 selectedId = null;
                 renderPieces();
+                updateOptionsUI();
             }
         });
 
@@ -1727,6 +1923,24 @@
                 return;
             }
             if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+            const keyLower = e.key.toLowerCase();
+            if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (keyLower === 'c') {
+                    e.preventDefault();
+                    setPieceStyle('color');
+                    return;
+                } else if (keyLower === 'g') {
+                    e.preventDefault();
+                    setPieceStyle('silhouette');
+                    return;
+                } else if (keyLower === 'v') {
+                    e.preventDefault();
+                    setPieceStyle('outline');
+                    return;
+                }
+            }
+
             if (selectedId === null) return;
             const piece = pieces.find(p => p.id === selectedId);
             if (!piece) return;
@@ -1772,11 +1986,13 @@
                     type: piece.type,
                     x: piece.x + 28,
                     y: piece.y + 28,
-                    angle: piece.angle
+                    angle: piece.angle,
+                    style: piece.style || 'color'
                 };
                 pieces.push(copy);
                 selectedId = copy.id;
                 renderPieces();
+                updateOptionsUI();
             }
         }
 
@@ -1785,10 +2001,6 @@
             pieces = pieces.filter(p => p.id !== selectedId);
             selectedId = null;
             renderPieces();
-        }
-
-        function toggleMagnet() {
-            magnetEnabled = !magnetEnabled;
             updateOptionsUI();
         }
 
@@ -1880,17 +2092,11 @@
         });
 
         function toggleGrayMode() {
-            grayModeEnabled = !grayModeEnabled;
-            if (grayModeEnabled) outlineModeEnabled = false;
-            renderPieces();
-            updateOptionsUI();
+            setPieceStyle(currentPieceStyle === 'silhouette' ? 'color' : 'silhouette');
         }
 
         function toggleOutlineMode() {
-            outlineModeEnabled = !outlineModeEnabled;
-            if (outlineModeEnabled) grayModeEnabled = false;
-            renderPieces();
-            updateOptionsUI();
+            setPieceStyle(currentPieceStyle === 'outline' ? 'color' : 'outline');
         }
 
         function toggleLegend() {
@@ -2124,10 +2330,11 @@
                 });
                 ctx.closePath();
 
-                if (grayModeEnabled) {
+                const pStyle = piece.style || 'color';
+                if (pStyle === 'silhouette') {
                     ctx.fillStyle = '#94A3B8';
                     ctx.fill();
-                } else if (outlineModeEnabled) {
+                } else if (pStyle === 'outline') {
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fill();
                     ctx.lineJoin = 'round';
