@@ -86,7 +86,7 @@
             />
         </div>
 
-        <!-- Opcions del llençol (Imant, Graella, Full A4, Silueta i Llegenda) -->
+        <!-- Opcions del llençol (Imant, Graella, Full A4, Silueta, Contorn i Llegenda) -->
         <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
             <button id="btn-magnet" onclick="toggleMagnet()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0" title="Encaixa automàticament vèrtexs i costats">
                 <span>🧲</span> <span id="magnet-label">Imant: ON</span>
@@ -104,6 +104,10 @@
                 <span>🌗</span> <span id="gray-label">Silueta: OFF</span>
             </button>
 
+            <button id="btn-outline" onclick="toggleOutlineMode()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0" title="Mostra les peces en blanc amb contorn en línia negra">
+                <span>⬜</span> <span id="outline-label">Contorn: OFF</span>
+            </button>
+
             <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5 shrink-0">
                 <button id="btn-legend" onclick="toggleLegend()" class="px-2 sm:px-2.5 py-1 rounded-md text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 shrink-0" title="Inclou el recompte de peces a la cantonada inferior esquerra del full A4">
                     <span>📊</span> <span id="legend-label">Llegenda: ON</span>
@@ -114,6 +118,7 @@
                         <option id="opt-legend-used" value="used">Només usades</option>
                         <option id="opt-legend-all" value="all">Tots els tipus (6)</option>
                         <option id="opt-legend-total" value="total">Només total</option>
+                        <option id="opt-legend-blank" value="blank">Llegenda en blanc</option>
                     </select>
                 </div>
             </div>
@@ -137,28 +142,27 @@
             <svg id="board" class="w-full h-full block">
                 <defs>
                     <pattern id="iso-grid" width="74" height="128.17176" patternUnits="userSpaceOnUse">
-                        <path d="M 0 0 L 74 0 M 0 64.08588 L 74 64.08588 M 0 0 L 37 64.08588 L 0 128.17176 M 74 0 L 37 64.08588 L 74 128.17176" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                        <path d="M 0 0 L 74 0 M 0 64.08588 L 74 64.08588 M 0 0 L 37 64.08588 L 0 128.17176 M 74 0 L 37 64.08588 L 74 128.17176" fill="none" stroke="#cbd5e1" stroke-width="1.25"/>
                     </pattern>
                 </defs>
-                <rect id="grid-layer" width="100%" height="100%" fill="url(#iso-grid)" class="hidden pointer-events-none" />
                 <g id="a4-guide-layer" class="hidden pointer-events-none">
-                    <rect id="a4-outer-rect" fill="rgba(255, 255, 255, 0.7)" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="10,6" rx="6" />
-                    <rect id="a4-margin-rect" fill="none" stroke="#CBD5E1" stroke-width="1.25" stroke-dasharray="5,5" rx="3" />
+                    <rect id="a4-outer-rect" fill="rgba(255, 255, 255, 0.45)" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="10,6" rx="6" />
+                    <rect id="a4-margin-rect" fill="none" stroke="#94A3B8" stroke-width="1.25" stroke-dasharray="5,5" rx="3" />
                     <text id="a4-guide-text" font-size="13" font-weight="600" fill="#4F46E5">A4 Horitzontal (29,7 × 21 cm • Escala real 1:1)</text>
                     <g id="a4-preview-header" class="hidden"></g>
                     <g id="a4-preview-namedate" class="hidden"></g>
-                    <g id="a4-preview-footer" class="hidden"></g>
                 </g>
+                <rect id="grid-layer" width="100%" height="100%" fill="url(#iso-grid)" class="hidden pointer-events-none" />
                 <g id="pieces-layer"></g>
             </svg>
 
             <!-- Llegenda compacta posicionada a la cantonada inferior esquerra dins del full A4 -->
-            <div id="board-legend" class="hidden absolute bg-white/95 backdrop-blur border border-slate-200 rounded-lg px-2 py-1 shadow-2xs pointer-events-none z-10">
-                <div class="flex items-center justify-between gap-2 leading-none mb-1">
-                    <span id="board-legend-heading" class="text-[8px] font-bold uppercase tracking-wider text-slate-400">Peces</span>
-                    <span id="board-legend-total" class="text-[8px] font-extrabold text-indigo-600"></span>
+            <div id="board-legend" class="hidden absolute bg-white border-2 border-slate-900 rounded-xl px-3 py-2 shadow-sm pointer-events-none z-10">
+                <div class="flex items-center justify-between gap-3 leading-none mb-1.5">
+                    <span id="board-legend-heading" class="text-[9px] font-extrabold uppercase tracking-wider text-slate-900">Peces</span>
+                    <span id="board-legend-total" class="text-[9px] font-extrabold text-slate-900"></span>
                 </div>
-                <div id="board-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="board-legend-items" class="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1 pb-1 px-1"></div>
             </div>
 
             <!-- Controls flotants inferiors -->
@@ -181,22 +185,8 @@
                 <span>🏫</span> <span id="doc-header-label">Encapçalament: ON</span>
             </button>
 
-            <button id="btn-doc-footer" onclick="toggleDocFooter()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Inclou el peu de pàgina del centre amb el nom de l'aplicació">
-                <span>📌</span> <span id="doc-footer-label">Peu de pàgina: ON</span>
-            </button>
-
             <button id="btn-name-date" onclick="toggleNameDate()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Afegeix camps de Nom i Data al full A4">
                 <span>✍️</span> <span id="name-date-label">Nom i data: OFF</span>
-            </button>
-
-            <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
-
-            <button id="btn-clear-all" onclick="openConfirmModal('clear')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Elimina totes les peces del llençol">
-                <span>🗑️</span> <span id="btn-clear-text">Esborra tot</span>
-            </button>
-
-            <button id="btn-reset-all" onclick="openConfirmModal('reset')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Esborra peces, títol i restableix totes les opcions">
-                <span>🔄</span> <span id="btn-reset-text">Comença de nou</span>
             </button>
 
             <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
@@ -332,6 +322,8 @@
                 a4Title: 'Mostra els límits reals del full A4 horitzontal',
                 grayLabel: 'Silueta',
                 grayTitle: 'Converteix les peces en silueta grisa sense contorn',
+                outlineLabel: 'Contorn',
+                outlineTitle: 'Mostra les peces en blanc amb contorn en línia negra',
                 legendLabel: 'Llegenda',
                 legendTitle: 'Inclou el recompte de peces a la cantonada inferior esquerra del full A4',
                 legendTypeLabel: 'Tipus a llegenda',
@@ -341,12 +333,13 @@
                 legendTotal: 'Només total',
                 docHeaderLabel: 'Encapçalament',
                 docHeaderTitle: 'Inclou l\'encapçalament del centre al full A4',
-                docFooterLabel: 'Peu de pàgina',
-                docFooterTitle: 'Inclou el peu de pàgina del centre amb el nom de l\'aplicació',
                 nameDateLabel: 'Nom i data',
                 nameDateTitle: 'Afegeix camps de Nom i Data al full A4',
                 studentNameField: 'Nom:',
                 studentDateField: 'Data:',
+                writeLegendLabel: 'Llegenda en blanc',
+                writeLegendTitle: 'Afegeix les 6 peces en blanc i contorn negre (2 columnes × 3) per escriure-hi la quantitat a mà',
+                writeLegendHeading: 'PECES NECESSÀRIES',
                 clearAll: 'Esborra tot',
                 clearAllTitle: 'Elimina totes les peces del llençol',
                 resetAll: 'Comença de nou',
@@ -455,6 +448,8 @@
                 a4Title: 'Erakutsi A4 orri horizontalaren benetako mugak',
                 grayLabel: 'Silueta',
                 grayTitle: 'Bihurtu piezak ingerada gabeko silueta gris',
+                outlineLabel: 'Ingerada',
+                outlineTitle: 'Erakutsi piezak zuriz eta lerro beltzezko ingeradarekin',
                 legendLabel: 'Legenda',
                 legendTitle: 'Sartu piezen zenbaketa A4 orriaren beheko ezkerreko izkinan',
                 legendTypeLabel: 'Legenda mota',
@@ -464,12 +459,13 @@
                 legendTotal: 'Guztira soilik',
                 docHeaderLabel: 'Goiburua',
                 docHeaderTitle: 'Sartu ikastetxearen goiburua A4 orrian',
-                docFooterLabel: 'Orri-oina',
-                docFooterTitle: 'Sartu ikastetxearen orri-oina aplikazioaren izenarekin',
                 nameDateLabel: 'Izena eta data',
                 nameDateTitle: 'Gehitu Izena eta Data eremuak A4 orrian',
                 studentNameField: 'Izena:',
                 studentDateField: 'Data:',
+                writeLegendLabel: 'Legenda zurian',
+                writeLegendTitle: 'Gehitu 6 piezak zuriz eta lerro beltzez (2 zutabe × 3) kopurua eskuz idazteko',
+                writeLegendHeading: 'BEHAR DIREN PIEZAK',
                 clearAll: 'Ezabatu dena',
                 clearAllTitle: 'Ezabatu oihaleko pieza guztiak',
                 resetAll: 'Hasi berriro',
@@ -578,6 +574,8 @@
                 a4Title: 'Mostra os límites reais da folla A4 horizontal',
                 grayLabel: 'Silueta',
                 grayTitle: 'Converte as pezas en silueta gris sen contorno',
+                outlineLabel: 'Contorno',
+                outlineTitle: 'Mostra as pezas en branco con contorno en liña negra',
                 legendLabel: 'Lenda',
                 legendTitle: 'Inclúe o reconto de pezas na esquina inferior esquerda da folla A4',
                 legendTypeLabel: 'Tipos na lenda',
@@ -587,12 +585,13 @@
                 legendTotal: 'Só total',
                 docHeaderLabel: 'Cabeceira',
                 docHeaderTitle: 'Inclúe a cabeceira do centro na folla A4',
-                docFooterLabel: 'Pé de páxina',
-                docFooterTitle: 'Inclúe o pé de páxina do centro co nome da aplicación',
                 nameDateLabel: 'Nome e data',
                 nameDateTitle: 'Engade campos de Nome e Data na folla A4',
                 studentNameField: 'Nome:',
                 studentDateField: 'Data:',
+                writeLegendLabel: 'Lenda en branco',
+                writeLegendTitle: 'Engade as 6 pezas en branco con contorno negro (2 columnas × 3) para escribir a cantidade á man',
+                writeLegendHeading: 'PEZAS NECESARIAS',
                 clearAll: 'Borrar todo',
                 clearAllTitle: 'Elimina todas as pezas do lenzo',
                 resetAll: 'Comezar de novo',
@@ -701,6 +700,8 @@
                 a4Title: 'Show exact boundaries of a landscape A4 sheet',
                 grayLabel: 'Silhouette',
                 grayTitle: 'Convert pieces into an unoutlined grey silhouette',
+                outlineLabel: 'Outline',
+                outlineTitle: 'Show pieces in white with a black line outline',
                 legendLabel: 'Legend',
                 legendTitle: 'Include piece count in the bottom-left corner of the A4 sheet',
                 legendTypeLabel: 'Legend display',
@@ -710,12 +711,13 @@
                 legendTotal: 'Total only',
                 docHeaderLabel: 'Header',
                 docHeaderTitle: 'Include school header on the A4 sheet',
-                docFooterLabel: 'Footer',
-                docFooterTitle: 'Include school footer with the application name',
                 nameDateLabel: 'Name & date',
                 nameDateTitle: 'Add Name and Date fields to the A4 sheet',
                 studentNameField: 'Name:',
                 studentDateField: 'Date:',
+                writeLegendLabel: 'Blank legend',
+                writeLegendTitle: 'Add the 6 pieces in white with black outline (2 columns × 3) to write quantities by hand',
+                writeLegendHeading: 'PIECES NEEDED',
                 clearAll: 'Clear all',
                 clearAllTitle: 'Remove all pieces from the canvas',
                 resetAll: 'Start over',
@@ -824,6 +826,8 @@
                 a4Title: 'Muestra los límites reales de la hoja A4 horizontal',
                 grayLabel: 'Silueta',
                 grayTitle: 'Convierte las piezas en silueta gris sin contorno',
+                outlineLabel: 'Contorno',
+                outlineTitle: 'Muestra las piezas en blanco con contorno en línea negra',
                 legendLabel: 'Leyenda',
                 legendTitle: 'Incluye el recuento de piezas en la esquina inferior izquierda de la hoja A4',
                 legendTypeLabel: 'Tipos en leyenda',
@@ -833,12 +837,13 @@
                 legendTotal: 'Solo total',
                 docHeaderLabel: 'Encabezado',
                 docHeaderTitle: 'Incluye el encabezado del centro en la hoja A4',
-                docFooterLabel: 'Pie de página',
-                docFooterTitle: 'Incluye el pie de página del centro con el nombre de la aplicación',
                 nameDateLabel: 'Nombre y fecha',
                 nameDateTitle: 'Añade campos de Nombre y Fecha en la hoja A4',
                 studentNameField: 'Nombre:',
                 studentDateField: 'Fecha:',
+                writeLegendLabel: 'Leyenda en blanco',
+                writeLegendTitle: 'Añade las 6 piezas en blanco con contorno negro (2 columnas × 3) para escribir la cantidad a mano',
+                writeLegendHeading: 'PIEZAS NECESARIAS',
                 clearAll: 'Borrar todo',
                 clearAllTitle: 'Elimina todas las piezas del lienzo',
                 resetAll: 'Empezar de nuevo',
@@ -971,20 +976,20 @@
                 fill: '#3B82F6',
                 stroke: '#1D4ED8',
                 vertices: [
-                    [-SIDE * SQRT3 / 2, 0],
-                    [0, SIDE / 2],
-                    [SIDE * SQRT3 / 2, 0],
-                    [0, -SIDE / 2]
+                    [0, -SIDE * SQRT3 / 2],
+                    [SIDE / 2, 0],
+                    [0, SIDE * SQRT3 / 2],
+                    [-SIDE / 2, 0]
                 ]
             },
             rhombusTan: {
                 fill: '#FDE68A',
                 stroke: '#B45309',
                 vertices: [
-                    [-SIDE * Math.cos(Math.PI / 12), 0],
-                    [0, SIDE * Math.sin(Math.PI / 12)],
-                    [SIDE * Math.cos(Math.PI / 12), 0],
-                    [0, -SIDE * Math.sin(Math.PI / 12)]
+                    [0, -SIDE * Math.cos(Math.PI / 12)],
+                    [SIDE * Math.sin(Math.PI / 12), 0],
+                    [0, SIDE * Math.cos(Math.PI / 12)],
+                    [-SIDE * Math.sin(Math.PI / 12), 0]
                 ]
             }
         };
@@ -996,11 +1001,12 @@
         let gridEnabled = false;
         let a4GuideEnabled = false;
         let grayModeEnabled = false;
+        let outlineModeEnabled = false;
         let legendEnabled = true;
         let legendMode = 'used';
         let docHeaderEnabled = true;
-        let docFooterEnabled = true;
         let nameDateEnabled = false;
+        let writeLegendEnabled = false;
         let pendingConfirmAction = null;
 
         let activeAction = null;
@@ -1040,11 +1046,12 @@
                 !gridEnabled &&
                 !a4GuideEnabled &&
                 !grayModeEnabled &&
+                !outlineModeEnabled &&
                 legendEnabled &&
                 legendMode === 'used' &&
                 docHeaderEnabled &&
-                docFooterEnabled &&
-                !nameDateEnabled
+                !nameDateEnabled &&
+                !writeLegendEnabled
             ) {
                 showToast(tr.toasts.alreadyInitial);
                 return;
@@ -1095,11 +1102,12 @@
                 gridEnabled = false;
                 a4GuideEnabled = false;
                 grayModeEnabled = false;
+                outlineModeEnabled = false;
                 legendEnabled = true;
                 legendMode = 'used';
                 docHeaderEnabled = true;
-                docFooterEnabled = true;
                 nameDateEnabled = false;
+                writeLegendEnabled = false;
                 document.getElementById('legend-mode-select').value = 'used';
 
                 updateOptionsUI();
@@ -1200,6 +1208,7 @@
             document.getElementById('btn-grid').title = tr.gridTitle;
             document.getElementById('btn-a4').title = tr.a4Title;
             document.getElementById('btn-gray').title = tr.grayTitle;
+            document.getElementById('btn-outline').title = tr.outlineTitle;
             document.getElementById('btn-legend').title = tr.legendTitle;
 
             document.getElementById('legend-type-label').textContent = tr.legendTypeLabel;
@@ -1207,10 +1216,13 @@
             document.getElementById('opt-legend-used').textContent = tr.legendUsed;
             document.getElementById('opt-legend-all').textContent = tr.legendAll;
             document.getElementById('opt-legend-total').textContent = tr.legendTotal;
+            const optBlank = document.getElementById('opt-legend-blank');
+            if (optBlank) optBlank.textContent = tr.writeLegendLabel;
 
             document.getElementById('btn-doc-header').title = tr.docHeaderTitle;
-            document.getElementById('btn-doc-footer').title = tr.docFooterTitle;
             document.getElementById('btn-name-date').title = tr.nameDateTitle;
+            const btnWriteLegend = document.getElementById('btn-write-legend');
+            if (btnWriteLegend) btnWriteLegend.title = tr.writeLegendTitle;
 
             const btnClearAll = document.getElementById('btn-clear-all');
             if (btnClearAll) btnClearAll.title = tr.clearAllTitle;
@@ -1273,6 +1285,12 @@
                 ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white border border-slate-900 hover:bg-slate-700 transition flex items-center gap-1.5 shrink-0'
                 : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
 
+            const btnOutline = document.getElementById('btn-outline');
+            document.getElementById('outline-label').textContent = `${tr.outlineLabel}: ${outlineModeEnabled ? 'ON' : 'OFF'}`;
+            btnOutline.className = outlineModeEnabled
+                ? 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 border-2 border-slate-900 hover:bg-slate-50 transition flex items-center gap-1.5 shrink-0'
+                : 'px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
+
             const btnLegend = document.getElementById('btn-legend');
             document.getElementById('legend-label').textContent = `${tr.legendLabel}: ${legendEnabled ? 'ON' : 'OFF'}`;
             btnLegend.className = legendEnabled
@@ -1291,17 +1309,19 @@
                 ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
                 : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
 
-            const btnDocFooter = document.getElementById('btn-doc-footer');
-            document.getElementById('doc-footer-label').textContent = `${tr.docFooterLabel}: ${docFooterEnabled ? 'ON' : 'OFF'}`;
-            btnDocFooter.className = docFooterEnabled
-                ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
-                : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
-
             const btnNameDate = document.getElementById('btn-name-date');
             document.getElementById('name-date-label').textContent = `${tr.nameDateLabel}: ${nameDateEnabled ? 'ON' : 'OFF'}`;
             btnNameDate.className = nameDateEnabled
                 ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
                 : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+
+            const btnWriteLegend = document.getElementById('btn-write-legend');
+            if (btnWriteLegend) {
+                document.getElementById('write-legend-label').textContent = `${tr.writeLegendLabel}: ${writeLegendEnabled ? 'ON' : 'OFF'}`;
+                btnWriteLegend.className = writeLegendEnabled
+                    ? 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 border-2 border-slate-900 hover:bg-slate-50 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                    : 'px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+            }
 
             if (a4GuideEnabled) updateA4GuideGeometry();
             updateLegend();
@@ -1309,7 +1329,11 @@
 
         function setLegendMode(mode) {
             legendMode = mode;
-            updateLegend();
+            writeLegendEnabled = (mode === 'blank');
+            if (mode === 'blank') {
+                legendEnabled = true;
+            }
+            updateOptionsUI();
         }
 
         function getWorldVertices(piece) {
@@ -1404,9 +1428,8 @@
             const g = geom || getA4GuideMetrics();
             const containerRect = document.getElementById('board-container').getBoundingClientRect();
             const margin = g.margin;
-            const extraBottom = (a4GuideEnabled && docFooterEnabled) ? Math.round(g.height * 0.045) : 0;
             const leftPx = Math.max(8, g.x + margin);
-            const bottomPx = Math.max(8, containerRect.height - (g.y + g.height - margin - extraBottom));
+            const bottomPx = Math.max(8, containerRect.height - (g.y + g.height - margin));
             legendEl.style.left = `${leftPx}px`;
             legendEl.style.bottom = `${bottomPx}px`;
             legendEl.style.maxWidth = `${Math.max(160, g.width - margin * 2)}px`;
@@ -1417,38 +1440,62 @@
             const legendEl = document.getElementById('board-legend');
             const itemsEl = document.getElementById('board-legend-items');
             const totalEl = document.getElementById('board-legend-total');
+            const headingEl = document.getElementById('board-legend-heading');
             if (!legendEl || !itemsEl) return;
+
+            if (writeLegendEnabled) {
+                if (headingEl) headingEl.textContent = tr.writeLegendHeading;
+                if (totalEl) totalEl.textContent = '';
+                itemsEl.className = 'grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1 pb-1 px-1';
+                itemsEl.innerHTML = Object.entries(SHAPES).map(([type, shape]) => {
+                    const pieceName = tr.pieceNames[type] || type;
+                    const pts = shape.vertices.map(v => `${v[0] * 0.25},${v[1] * 0.25}`).join(' ');
+                    return `
+                        <div class="flex items-center gap-2" title="${pieceName}">
+                            <svg viewBox="-22 -22 44 44" class="w-5 h-5 sm:w-6 sm:h-6 overflow-visible shrink-0">
+                                <polygon points="${pts}" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round" />
+                            </svg>
+                            <span class="w-10 sm:w-12 border-b-[1.5px] border-slate-800 inline-block h-5"></span>
+                        </div>
+                    `;
+                }).join('');
+                positionBoardLegend(legendEl);
+                legendEl.classList.remove('hidden');
+                return;
+            }
 
             if (!legendEnabled || pieces.length === 0) {
                 legendEl.classList.add('hidden');
                 return;
             }
 
-            const counts = precomputedCounts || getCountsByType();
-            const entries = Object.entries(counts).filter(([, count]) => {
-                if (legendMode === 'all') return true;
-                if (legendMode === 'total') return false;
-                return count > 0;
-            });
-
+            if (headingEl) headingEl.textContent = tr.legendHeadingUpper;
             if (totalEl) {
                 totalEl.textContent = `${tr.totalLabel}: ${pieces.length}`;
             }
 
             if (legendMode === 'total') {
-                itemsEl.innerHTML = `<span class="text-[9px] font-semibold text-slate-600">${tr.totalPiecesUsed} <strong class="text-slate-900 font-extrabold">${pieces.length}</strong></span>`;
+                itemsEl.className = 'pt-1 pb-0.5 px-1';
+                itemsEl.innerHTML = `<span class="text-xs font-extrabold text-slate-900">${tr.totalPiecesUsed} ${pieces.length}</span>`;
             } else {
+                const counts = precomputedCounts || getCountsByType();
+                const entries = Object.entries(counts).filter(([, count]) => {
+                    if (legendMode === 'all') return true;
+                    return count > 0;
+                });
+
+                itemsEl.className = 'grid grid-cols-2 gap-x-4 gap-y-2 pt-1 pb-1 px-1';
                 itemsEl.innerHTML = entries.map(([type, count]) => {
                     const shape = SHAPES[type];
                     const pieceName = tr.pieceNames[type] || type;
-                    const pts = shape.vertices.map(v => `${v[0] * 0.24},${v[1] * 0.24}`).join(' ');
+                    const pts = shape.vertices.map(v => `${v[0] * 0.25},${v[1] * 0.25}`).join(' ');
                     const isZero = count === 0;
                     return `
-                        <div class="flex items-center gap-1 bg-slate-50/90 border border-slate-200/80 rounded px-1 py-0.5 ${isZero ? 'opacity-50' : ''}" title="${pieceName}: ${count}">
-                            <svg viewBox="-22 -22 44 44" class="w-3.5 h-3.5 overflow-visible shrink-0">
-                                <polygon points="${pts}" fill="${shape.fill}" stroke="${shape.stroke}" stroke-width="2" stroke-linejoin="round" />
+                        <div class="flex items-center gap-2 ${isZero ? 'opacity-45' : ''}" title="${pieceName}: ${count}">
+                            <svg viewBox="-22 -22 44 44" class="w-5 h-5 sm:w-6 sm:h-6 overflow-visible shrink-0">
+                                <polygon points="${pts}" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round" />
                             </svg>
-                            <span class="text-[9px] font-bold ${isZero ? 'text-slate-400' : 'text-slate-700'} leading-none">×${count}</span>
+                            <span class="min-w-[2.2rem] text-sm font-extrabold text-slate-900 border-b-[1.5px] border-slate-800 text-center leading-tight pb-0.5">×${count}</span>
                         </div>
                     `;
                 }).join('');
@@ -1486,6 +1533,11 @@
                 if (grayModeEnabled) {
                     poly.setAttribute('fill', '#94A3B8');
                     poly.setAttribute('stroke', 'none');
+                } else if (outlineModeEnabled) {
+                    poly.setAttribute('fill', '#FFFFFF');
+                    poly.setAttribute('stroke', isSelected ? '#3B82F6' : '#000000');
+                    poly.setAttribute('stroke-width', isSelected ? '3' : '2');
+                    poly.setAttribute('stroke-linejoin', 'round');
                 } else {
                     poly.setAttribute('fill', shape.fill);
                     poly.setAttribute('stroke', isSelected ? '#1E293B' : shape.stroke);
@@ -1780,18 +1832,15 @@
             const innerX = g.x + g.margin;
             const innerY = g.y + g.margin;
             const innerW = g.width - g.margin * 2;
-            const innerH = g.height - g.margin * 2;
             const scaleRatio = g.width / (SIDE * (297 / 25));
 
             const prevHeader = document.getElementById('a4-preview-header');
             prevHeader.classList.toggle('hidden', !docHeaderEnabled);
             if (docHeaderEnabled) {
                 const fontSize = Math.max(8, 11 * scaleRatio);
-                const subSize = Math.max(7, 9 * scaleRatio);
                 const headerBottomY = innerY + Math.max(18, 24 * scaleRatio);
                 prevHeader.innerHTML = `
                     <text x="${innerX + 4}" y="${innerY + fontSize + 2}" font-size="${fontSize}" font-weight="700" fill="#334155">CC Sant Francesc d'Assís - Ferreries</text>
-                    <text x="${innerX + innerW - 4}" y="${innerY + subSize + 3}" font-size="${subSize}" font-weight="600" text-anchor="end" fill="#64748B">${tr.appTitle}</text>
                     <line x1="${innerX}" y1="${headerBottomY}" x2="${innerX + innerW}" y2="${headerBottomY}" stroke="#CBD5E1" stroke-width="1" />
                 `;
             }
@@ -1811,19 +1860,6 @@
                 `;
             }
 
-            const prevFooter = document.getElementById('a4-preview-footer');
-            prevFooter.classList.toggle('hidden', !docFooterEnabled);
-            if (docFooterEnabled) {
-                const fSize = Math.max(7.5, 9.5 * scaleRatio);
-                const lineY = innerY + innerH - Math.max(14, 18 * scaleRatio);
-                const textY = innerY + innerH - Math.max(3, 4 * scaleRatio);
-                prevFooter.innerHTML = `
-                    <line x1="${innerX}" y1="${lineY}" x2="${innerX + innerW}" y2="${lineY}" stroke="#CBD5E1" stroke-width="1" />
-                    <text x="${innerX + 4}" y="${textY}" font-size="${fSize}" font-weight="600" fill="#64748B">CC Sant Francesc d'Assís - Ferreries</text>
-                    <text x="${innerX + innerW - 4}" y="${textY}" font-size="${fSize}" font-weight="700" text-anchor="end" fill="#4F46E5">${tr.appTitle}</text>
-                `;
-            }
-
             positionBoardLegend(document.getElementById('board-legend'), g);
         }
 
@@ -1839,22 +1875,34 @@
 
         function toggleGrayMode() {
             grayModeEnabled = !grayModeEnabled;
+            if (grayModeEnabled) outlineModeEnabled = false;
+            renderPieces();
+            updateOptionsUI();
+        }
+
+        function toggleOutlineMode() {
+            outlineModeEnabled = !outlineModeEnabled;
+            if (outlineModeEnabled) grayModeEnabled = false;
             renderPieces();
             updateOptionsUI();
         }
 
         function toggleLegend() {
             legendEnabled = !legendEnabled;
+            if (!legendEnabled) {
+                writeLegendEnabled = false;
+            } else {
+                writeLegendEnabled = (legendMode === 'blank');
+            }
             updateOptionsUI();
+        }
+
+        function toggleWriteLegend() {
+            setLegendMode(writeLegendEnabled ? 'used' : 'blank');
         }
 
         function toggleDocHeader() {
             docHeaderEnabled = !docHeaderEnabled;
-            updateOptionsUI();
-        }
-
-        function toggleDocFooter() {
-            docFooterEnabled = !docFooterEnabled;
             updateOptionsUI();
         }
 
@@ -1904,7 +1952,7 @@
             if (nameDateEnabled) topUsedMm += 11;
             if (titleText) topUsedMm += 14;
             const topHeaderSpace = Math.round(topUsedMm * PX_PER_MM);
-            const bottomFooterSpace = Math.round((docFooterEnabled ? 18 : 10) * PX_PER_MM);
+            const bottomFooterSpace = Math.round(10 * PX_PER_MM);
             const targetCenterX = canvasW / 2;
             const targetCenterY = topHeaderSpace + (canvasH - topHeaderSpace - bottomFooterSpace) / 2;
 
@@ -1918,27 +1966,39 @@
 
             if (gridEnabled) {
                 ctx.save();
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 2.2;
                 const gSide = EXPORT_SIDE;
                 const gH = gSide * SQRT3 / 2;
-                const cols = Math.ceil(canvasW / gSide) + 2;
-                const rows = Math.ceil(canvasH / gH) + 2;
 
-                for (let r = -1; r <= rows; r++) {
-                    const y = r * gH;
+                // Alineem la graella exactament amb el mateix desplaçament que s'aplica a les peces
+                const shiftX = targetCenterX - modelCenterX * SCALE;
+                const shiftY = targetCenterY - modelCenterY * SCALE;
+
+                const minR = Math.floor((-shiftY) / gH) - 1;
+                const maxR = Math.ceil((canvasH - shiftY) / gH) + 1;
+
+                // Línies horitzontals
+                for (let r = minR; r <= maxR; r++) {
+                    const y = shiftY + r * gH;
                     ctx.beginPath();
                     ctx.moveTo(0, y);
                     ctx.lineTo(canvasW, y);
                     ctx.stroke();
                 }
 
-                for (let r = -1; r < rows; r++) {
-                    const y1 = r * gH;
-                    const y2 = (r + 1) * gH;
+                // Línies diagonals respectant la paritat de cada fila
+                for (let r = minR; r < maxR; r++) {
+                    const y1 = shiftY + r * gH;
+                    const y2 = shiftY + (r + 1) * gH;
                     const isOdd = Math.abs(r) % 2 === 1;
-                    for (let c = -2; c <= cols; c++) {
-                        const xBase = c * gSide + (isOdd ? gSide / 2 : 0);
+                    const rowShiftX = shiftX + (isOdd ? gSide / 2 : 0);
+
+                    const minC = Math.floor((-rowShiftX) / gSide) - 2;
+                    const maxC = Math.ceil((canvasW - rowShiftX) / gSide) + 2;
+
+                    for (let c = minC; c <= maxC; c++) {
+                        const xBase = rowShiftX + c * gSide;
                         ctx.beginPath();
                         ctx.moveTo(xBase, y1);
                         ctx.lineTo(xBase + gSide / 2, y2);
@@ -1977,11 +2037,6 @@
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
                 ctx.fillText("CC Sant Francesc d'Assís - Ferreries", textStartX, headerY);
-
-                ctx.fillStyle = '#64748B';
-                ctx.font = `600 ${Math.round(3.1 * PX_PER_MM)}px Inter, sans-serif`;
-                ctx.textAlign = 'right';
-                ctx.fillText(tr.appTitle, canvasW - marginPx, headerY);
 
                 const lineY = Math.round((currentTopMm + 10) * PX_PER_MM);
                 ctx.strokeStyle = '#CBD5E1';
@@ -2066,6 +2121,13 @@
                 if (grayModeEnabled) {
                     ctx.fillStyle = '#94A3B8';
                     ctx.fill();
+                } else if (outlineModeEnabled) {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                    ctx.lineJoin = 'round';
+                    ctx.lineWidth = Math.max(2, 0.45 * PX_PER_MM);
+                    ctx.strokeStyle = '#000000';
+                    ctx.stroke();
                 } else {
                     ctx.fillStyle = shape.fill;
                     ctx.fill();
@@ -2077,7 +2139,77 @@
                 ctx.restore();
             });
 
-            if (legendEnabled) {
+            if (writeLegendEnabled) {
+                const shapeEntries = Object.entries(SHAPES);
+                const padX = Math.round(5.0 * PX_PER_MM);
+                const padY = Math.round(3.8 * PX_PER_MM);
+                const headerH = Math.round(6.0 * PX_PER_MM);
+                const rowH = Math.round(11.5 * PX_PER_MM);
+                const colGap = Math.round(7.5 * PX_PER_MM);
+                const iconBox = Math.round(8.2 * PX_PER_MM);
+                const lineW = Math.round(18.0 * PX_PER_MM);
+                const colW = iconBox + Math.round(3.5 * PX_PER_MM) + lineW;
+
+                const boxW = padX * 2 + colW * 2 + colGap;
+                const boxH = padY * 2 + headerH + rowH * 3;
+                const boxX = Math.round(12 * PX_PER_MM);
+                const boxY = canvasH - Math.round(10 * PX_PER_MM) - boxH;
+
+                ctx.save();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#0F172A';
+                ctx.lineWidth = Math.max(2.2, 0.38 * PX_PER_MM);
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(2.4 * PX_PER_MM));
+                } else {
+                    ctx.rect(boxX, boxY, boxW, boxH);
+                }
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0F172A';
+                ctx.font = `800 ${Math.round(2.9 * PX_PER_MM)}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tr.writeLegendHeading, boxX + padX, boxY + padY + headerH * 0.45);
+
+                const iconScale = (iconBox * 0.86) / (SIDE * 2);
+                shapeEntries.forEach(([type, shape], idx) => {
+                    const col = idx % 2;
+                    const row = Math.floor(idx / 2);
+                    const cellX = boxX + padX + col * (colW + colGap);
+                    const cellY = boxY + padY + headerH + row * rowH;
+
+                    const iconCx = cellX + iconBox / 2;
+                    const iconCy = cellY + rowH / 2;
+
+                    ctx.beginPath();
+                    shape.vertices.forEach(([vx, vy], vIdx) => {
+                        const px = iconCx + vx * iconScale;
+                        const py = iconCy + vy * iconScale;
+                        if (vIdx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.closePath();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                    ctx.lineJoin = 'round';
+                    ctx.lineWidth = Math.max(2.0, 0.36 * PX_PER_MM);
+                    ctx.strokeStyle = '#000000';
+                    ctx.stroke();
+
+                    const lineStartX = cellX + iconBox + Math.round(3.5 * PX_PER_MM);
+                    const lineY = cellY + rowH * 0.72;
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = Math.max(1.8, 0.3 * PX_PER_MM);
+                    ctx.beginPath();
+                    ctx.moveTo(lineStartX, lineY);
+                    ctx.lineTo(lineStartX + lineW, lineY);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            } else if (legendEnabled) {
                 const counts = getCountsByType();
                 const entries = Object.entries(counts).filter(([, count]) => {
                     if (legendMode === 'all') return true;
@@ -2085,92 +2217,77 @@
                     return count > 0;
                 });
 
-                const padX = Math.round(2.5 * PX_PER_MM);
-                const padY = Math.round(1.8 * PX_PER_MM);
-                const itemGap = Math.round(2.2 * PX_PER_MM);
-                const iconBox = Math.round(4.6 * PX_PER_MM);
-                const itemPadX = Math.round(1.8 * PX_PER_MM);
-                const headerH = Math.round(4.0 * PX_PER_MM);
-                const rowH = Math.round(6.2 * PX_PER_MM);
+                const padX = Math.round(5.0 * PX_PER_MM);
+                const padY = Math.round(3.8 * PX_PER_MM);
+                const headerH = Math.round(6.0 * PX_PER_MM);
+                const rowH = Math.round(11.5 * PX_PER_MM);
+                const colGap = Math.round(7.5 * PX_PER_MM);
+                const iconBox = Math.round(8.2 * PX_PER_MM);
+                const lineW = Math.round(14.0 * PX_PER_MM);
+                const colW = iconBox + Math.round(3.5 * PX_PER_MM) + lineW;
+
+                const numRows = legendMode === 'total' ? 1 : Math.ceil(entries.length / 2);
+                const numCols = legendMode === 'total' ? 1 : Math.min(2, Math.max(1, entries.length));
 
                 ctx.save();
-                ctx.font = `700 ${Math.round(2.6 * PX_PER_MM)}px Inter, sans-serif`;
-
-                let contentW = 0;
-                let itemWidths = [];
+                let boxW;
                 if (legendMode === 'total') {
+                    ctx.font = `800 ${Math.round(3.6 * PX_PER_MM)}px Inter, sans-serif`;
                     const totalLine = `${tr.totalPiecesExport} ${pieces.length}`;
-                    contentW = Math.max(Math.round(32 * PX_PER_MM), ctx.measureText(totalLine).width + Math.round(3 * PX_PER_MM));
+                    boxW = padX * 2 + Math.max(Math.round(42 * PX_PER_MM), ctx.measureText(totalLine).width + Math.round(4 * PX_PER_MM));
                 } else {
-                    itemWidths = entries.map(([, count]) => {
-                        const textW = ctx.measureText(`×${count}`).width;
-                        return itemPadX * 2 + iconBox + Math.round(1.0 * PX_PER_MM) + textW;
-                    });
-                    const itemsRowW = itemWidths.reduce((acc, w) => acc + w, 0) + Math.max(0, itemWidths.length - 1) * itemGap;
-                    const headerTextW = ctx.measureText(`${tr.legendHeadingUpper} · ${tr.totalLabel}: ${pieces.length}`).width + Math.round(4 * PX_PER_MM);
-                    contentW = Math.max(itemsRowW, headerTextW);
+                    boxW = padX * 2 + colW * numCols + (numCols > 1 ? colGap : 0);
                 }
 
-                const boxW = padX * 2 + contentW;
-                const boxH = padY * 2 + headerH + rowH;
+                const boxH = padY * 2 + headerH + rowH * Math.max(1, numRows);
                 const boxX = Math.round(12 * PX_PER_MM);
-                const boxBottomMarginMm = docFooterEnabled ? 17 : 10;
-                const boxY = canvasH - Math.round(boxBottomMarginMm * PX_PER_MM) - boxH;
+                const boxY = canvasH - Math.round(10 * PX_PER_MM) - boxH;
 
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-                ctx.strokeStyle = '#CBD5E1';
-                ctx.lineWidth = Math.max(1.5, 0.25 * PX_PER_MM);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#0F172A';
+                ctx.lineWidth = Math.max(2.2, 0.38 * PX_PER_MM);
                 ctx.beginPath();
                 if (ctx.roundRect) {
-                    ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(1.8 * PX_PER_MM));
+                    ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(2.4 * PX_PER_MM));
                 } else {
                     ctx.rect(boxX, boxY, boxW, boxH);
                 }
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = `700 ${Math.round(2.1 * PX_PER_MM)}px Inter, sans-serif`;
+                ctx.fillStyle = '#0F172A';
+                ctx.font = `800 ${Math.round(2.9 * PX_PER_MM)}px Inter, sans-serif`;
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(tr.legendHeadingUpper, boxX + padX, boxY + padY + headerH * 0.45);
 
-                ctx.fillStyle = '#4F46E5';
-                ctx.font = `800 ${Math.round(2.1 * PX_PER_MM)}px Inter, sans-serif`;
-                ctx.textAlign = 'right';
-                ctx.fillText(`${tr.totalLabel}: ${pieces.length}`, boxX + boxW - padX, boxY + padY + headerH * 0.45);
+                if (legendMode !== 'total') {
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${tr.totalLabel}: ${pieces.length}`, boxX + boxW - padX, boxY + padY + headerH * 0.45);
+                }
 
-                const rowY = boxY + padY + headerH;
                 if (legendMode === 'total') {
-                    ctx.fillStyle = '#1E293B';
-                    ctx.font = `700 ${Math.round(2.7 * PX_PER_MM)}px Inter, sans-serif`;
+                    ctx.fillStyle = '#0F172A';
+                    ctx.font = `800 ${Math.round(3.8 * PX_PER_MM)}px Inter, sans-serif`;
                     ctx.textAlign = 'left';
-                    ctx.fillText(`${tr.totalPiecesExport} ${pieces.length}`, boxX + padX, rowY + rowH / 2);
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`${tr.totalPiecesExport} ${pieces.length}`, boxX + padX, boxY + padY + headerH + rowH / 2);
                 } else {
-                    let curX = boxX + padX;
                     const iconScale = (iconBox * 0.86) / (SIDE * 2);
-
                     entries.forEach(([type, count], idx) => {
                         const shape = SHAPES[type];
-                        const w = itemWidths[idx];
                         const isZero = count === 0;
-
-                        ctx.fillStyle = isZero ? '#F1F5F9' : '#F8FAFC';
-                        ctx.strokeStyle = '#E2E8F0';
-                        ctx.lineWidth = Math.max(1, 0.2 * PX_PER_MM);
-                        ctx.beginPath();
-                        if (ctx.roundRect) {
-                            ctx.roundRect(curX, rowY, w, rowH, Math.round(1.2 * PX_PER_MM));
-                        } else {
-                            ctx.rect(curX, rowY, w, rowH);
-                        }
-                        ctx.fill();
-                        ctx.stroke();
+                        const col = idx % 2;
+                        const row = Math.floor(idx / 2);
+                        const cellX = boxX + padX + col * (colW + colGap);
+                        const cellY = boxY + padY + headerH + row * rowH;
 
                         ctx.save();
                         ctx.globalAlpha = isZero ? 0.45 : 1;
-                        const iconCx = curX + itemPadX + iconBox / 2;
-                        const iconCy = rowY + rowH / 2;
+
+                        const iconCx = cellX + iconBox / 2;
+                        const iconCy = cellY + rowH / 2;
+
                         ctx.beginPath();
                         shape.vertices.forEach(([vx, vy], vIdx) => {
                             const px = iconCx + vx * iconScale;
@@ -2179,48 +2296,31 @@
                             else ctx.lineTo(px, py);
                         });
                         ctx.closePath();
-                        ctx.fillStyle = shape.fill;
+                        ctx.fillStyle = '#FFFFFF';
                         ctx.fill();
                         ctx.lineJoin = 'round';
-                        ctx.lineWidth = Math.max(1.2, 0.22 * PX_PER_MM);
-                        ctx.strokeStyle = shape.stroke;
+                        ctx.lineWidth = Math.max(2.0, 0.36 * PX_PER_MM);
+                        ctx.strokeStyle = '#000000';
                         ctx.stroke();
+
+                        const lineStartX = cellX + iconBox + Math.round(3.5 * PX_PER_MM);
+                        const lineY = cellY + rowH * 0.72;
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = Math.max(1.8, 0.3 * PX_PER_MM);
+                        ctx.beginPath();
+                        ctx.moveTo(lineStartX, lineY);
+                        ctx.lineTo(lineStartX + lineW, lineY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#0F172A';
+                        ctx.font = `800 ${Math.round(3.8 * PX_PER_MM)}px Inter, sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(`×${count}`, lineStartX + lineW / 2, lineY - Math.round(1.0 * PX_PER_MM));
+
                         ctx.restore();
-
-                        ctx.fillStyle = isZero ? '#94A3B8' : '#1E293B';
-                        ctx.font = `700 ${Math.round(2.6 * PX_PER_MM)}px Inter, sans-serif`;
-                        ctx.textAlign = 'left';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(`×${count}`, curX + itemPadX + iconBox + Math.round(1.0 * PX_PER_MM), rowY + rowH / 2);
-
-                        curX += w + itemGap;
                     });
                 }
-                ctx.restore();
-            }
-
-            if (docFooterEnabled) {
-                ctx.save();
-                const footerLineY = canvasH - Math.round(13.5 * PX_PER_MM);
-                const footerTextY = canvasH - Math.round(7.5 * PX_PER_MM);
-
-                ctx.strokeStyle = '#CBD5E1';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(marginPx, footerLineY);
-                ctx.lineTo(canvasW - marginPx, footerLineY);
-                ctx.stroke();
-
-                ctx.fillStyle = '#475569';
-                ctx.font = `600 ${Math.round(3.1 * PX_PER_MM)}px Inter, sans-serif`;
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'bottom';
-                ctx.fillText("CC Sant Francesc d'Assís - Ferreries", marginPx, footerTextY);
-
-                ctx.fillStyle = '#4338CA';
-                ctx.font = `700 ${Math.round(3.1 * PX_PER_MM)}px Nunito, Inter, sans-serif`;
-                ctx.textAlign = 'right';
-                ctx.fillText(tr.appTitle, canvasW - marginPx, footerTextY);
                 ctx.restore();
             }
 
