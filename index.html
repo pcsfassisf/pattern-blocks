@@ -191,6 +191,12 @@
 
             <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
 
+            <button id="btn-clear-all" onclick="openConfirmModal('clear')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0" title="Elimina totes les peces del llençol">
+                <span>🗑️</span> <span id="btn-clear-text">Esborra tot</span>
+            </button>
+
+            <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-1 shrink-0"></div>
+
             <div id="export-heading" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block text-center">Exporta</div>
 
             <button id="btn-export-pdf" onclick="exportA4PDF()" class="px-3 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition flex items-center justify-center gap-2 shrink-0" title="Descarrega en PDF mida A4 horitzontal (2,5 cm per costat)">
